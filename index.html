@@ -11,13 +11,45 @@
     <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 
+    <script>
+        // Custom Tailwind Configuration for "Pizza Amalfi" Colors
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#fff7ed',
+                            100: '#ffedd5',
+                            200: '#fed7aa',
+                            300: '#fdba74',
+                            400: '#fb923c',
+                            500: '#f97316',
+                            600: '#ea580c', // Primary Orange
+                            700: '#c2410c',
+                            800: '#9a3412',
+                            900: '#7c2d12',
+                            950: '#431407',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
     <style>
         /* Mobile-first tweaks */
-        body { -webkit-tap-highlight-color: transparent; background-color: #f8fafc; }
-        .card-shadow { box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05); }
-        input, textarea, select { font-size: 16px; } /* Prevents iOS zoom */
-        .spin { animation: spin 1s linear infinite; }
+        body { -webkit-tap-highlight-color: transparent; background-color: #111827; /* Dark bg */ }
+        .card-shadow { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); }
+        /* Hide scrollbar but keep functionality */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        input, select, textarea { font-size: 16px !important; } /* Prevents iOS zoom */
+        
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
         @keyframes spin { 100% { transform: rotate(360deg); } }
+        .spin { animation: spin 0.8s linear infinite; }
     </style>
 </head>
 <body>
@@ -25,39 +57,148 @@
 
     <script type="text/babel">
         // ==========================================
-        // CONFIGURATION
+        // 🔴 CONFIGURATION: PASTE YOUR URL HERE 🔴
         // ==========================================
         const API_URL = "https://script.google.com/macros/s/AKfycbzuyunH4WpSY0m6F4NWIRip9zaOG3S8NR5pCT5QalwRB1LwciEiL1TRGkQDsS3Jo-gC/exec"; 
         // ==========================================
 
-        // ICONS (Embedded for reliability)
+        // ICONS
         const Icons = {
             Plus: () => <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4"/></svg>,
             Edit: () => <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>,
             Trash: () => <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>,
-            Clock: () => <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>,
-            Note: () => <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"/></svg>,
-            LogOut: () => <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+            Clock: () => <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>,
+            Note: () => <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"/></svg>,
+            LogOut: () => <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>,
+            Filter: () => <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>,
+            Check: () => <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7"/></svg>,
+            ChevronDown: () => <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"/></svg>,
+            List: () => <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>,
+            Table: () => <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 10h18M3 14h18m-9-4v8m-7-4h14M4 6h16a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V8a2 2 0 012-2z"/></svg>
         };
 
-        const { useState, useEffect, useMemo } = React;
+        const { useState, useEffect, useMemo, useRef } = React;
 
-        // API HELPER
+        // --- UTILS ---
+        const formatTime12 = (dateStr) => {
+            if (!dateStr) return "";
+            return new Date(dateStr).toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true });
+        };
+
+        const formatDate = (dateStr) => {
+            if (!dateStr) return "";
+            return new Date(dateStr).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: '2-digit' });
+        };
+
+        const getDayName = (dateStr) => {
+            if (!dateStr) return "";
+            return new Date(dateStr).toLocaleDateString('en-GB', { weekday: 'short' });
+        };
+
         const api = async (action, payload = null) => {
-            if(API_URL.includes("PASTE_YOUR")) throw new Error("Setup: Please paste your API URL in index.html");
-            
-            // GET
-            if (!payload) {
-                const res = await fetch(`${API_URL}?action=${action}`);
-                return await res.json();
-            }
-            
-            // POST (Using text/plain to bypass CORS preflight)
-            const res = await fetch(API_URL, {
-                method: 'POST',
-                body: JSON.stringify({ action, ...payload })
-            });
+            if(API_URL.includes("PASTE_YOUR")) throw new Error("⚠️ Please update API_URL in index.html");
+            if (!payload) { const res = await fetch(`${API_URL}?action=${action}`); return await res.json(); }
+            const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action, ...payload }) });
             return await res.json();
+        };
+
+        // --- COMPONENT: REPORT TABLE ---
+        const ReportTable = ({ shifts }) => {
+            const [groupBy, setGroupBy] = useState('date'); // 'date' | 'employee'
+
+            const groups = useMemo(() => {
+                const grouped = {};
+                shifts.forEach(s => {
+                    // Keys
+                    const dateKey = new Date(s.startTime).toDateString();
+                    const empKey = s.employeeId;
+                    const key = groupBy === 'date' ? dateKey : empKey;
+
+                    // Init Group
+                    if (!grouped[key]) {
+                        grouped[key] = {
+                            key,
+                            label: groupBy === 'date' 
+                                ? `${formatDate(s.startTime)} (${getDayName(s.startTime)})` 
+                                : s.employeeName,
+                            shifts: [],
+                            total: 0
+                        };
+                    }
+                    
+                    grouped[key].shifts.push(s);
+                    grouped[key].total += parseFloat(s.totalHours);
+                });
+
+                // Convert to array and sort
+                return Object.values(grouped).sort((a, b) => {
+                    if (groupBy === 'date') return new Date(a.shifts[0].startTime) - new Date(b.shifts[0].startTime);
+                    return a.label.localeCompare(b.label);
+                });
+            }, [shifts, groupBy]);
+
+            const grandTotal = shifts.reduce((acc, s) => acc + parseFloat(s.totalHours), 0).toFixed(2);
+
+            return (
+                <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden animate-fade-in mt-4">
+                    {/* Toolbar */}
+                    <div className="p-3 bg-gray-50 border-b border-gray-200 flex flex-col sm:flex-row justify-between items-center gap-3">
+                        <h3 className="font-bold text-gray-700 text-xs uppercase tracking-wider">Detailed Report</h3>
+                        <div className="flex bg-white rounded-lg border border-gray-300 p-1 shadow-sm">
+                            <span className="px-2 py-1 text-[10px] font-bold text-gray-400 uppercase flex items-center">Group By:</span>
+                            <button onClick={() => setGroupBy('date')} className={`px-3 py-1 text-xs font-bold rounded-md transition ${groupBy === 'date' ? 'bg-brand-100 text-brand-700 shadow-sm' : 'text-gray-500 hover:bg-gray-50'}`}>Date</button>
+                            <button onClick={() => setGroupBy('employee')} className={`px-3 py-1 text-xs font-bold rounded-md transition ${groupBy === 'employee' ? 'bg-brand-100 text-brand-700 shadow-sm' : 'text-gray-500 hover:bg-gray-50'}`}>Employee</button>
+                        </div>
+                    </div>
+
+                    {/* Table */}
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-sm text-left">
+                            <thead className="bg-gray-100 text-gray-500 font-bold uppercase text-[10px] tracking-wider border-b border-gray-200">
+                                <tr>
+                                    <th className="px-4 py-3">Day</th>
+                                    <th className="px-4 py-3">Date</th>
+                                    <th className="px-4 py-3">Employee</th>
+                                    <th className="px-4 py-3 text-right">Hours</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-gray-100">
+                                {groups.length === 0 && (
+                                    <tr><td colSpan="4" className="p-8 text-center text-gray-400 italic">No data for selected range</td></tr>
+                                )}
+                                {groups.map(group => (
+                                    <React.Fragment key={group.key}>
+                                        {/* Group Header */}
+                                        <tr className="bg-orange-50/50">
+                                            <td colSpan="3" className="px-4 py-2 font-bold text-brand-800 text-xs uppercase border-l-4 border-brand-500">
+                                                {group.label}
+                                            </td>
+                                            <td className="px-4 py-2 text-right font-bold text-brand-700 bg-orange-100/50">
+                                                Subtotal: {group.total.toFixed(2)}
+                                            </td>
+                                        </tr>
+                                        {/* Rows */}
+                                        {group.shifts.map(s => (
+                                            <tr key={s.id} className="hover:bg-gray-50 transition">
+                                                <td className="px-4 py-2 text-gray-500 text-xs">{getDayName(s.startTime)}</td>
+                                                <td className="px-4 py-2 text-gray-600 font-mono text-xs">{formatDate(s.startTime)}</td>
+                                                <td className="px-4 py-2 font-medium text-gray-900">{s.employeeName}</td>
+                                                <td className="px-4 py-2 text-right text-gray-600 font-mono">{s.totalHours}</td>
+                                            </tr>
+                                        ))}
+                                    </React.Fragment>
+                                ))}
+                            </tbody>
+                            <tfoot className="bg-gray-900 text-white border-t-2 border-brand-500">
+                                <tr>
+                                    <td colSpan="3" className="px-4 py-4 font-bold text-right uppercase text-xs tracking-widest text-gray-400">Grand Total</td>
+                                    <td className="px-4 py-4 text-right font-bold text-brand-400 text-xl">{grandTotal}</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            );
         };
 
         // --- COMPONENT: LOGIN ---
@@ -70,7 +211,10 @@
                 setStatus({ loading: true, error: '' });
                 try {
                     const res = await api('login', { id: form.id, password: form.pass });
-                    if (res.success) onLogin(res.user);
+                    if (res.success) {
+                        localStorage.setItem('shift_user', JSON.stringify(res.user));
+                        onLogin(res.user);
+                    }
                     else setStatus({ loading: false, error: res.message });
                 } catch (err) {
                     setStatus({ loading: false, error: "Network Error. Check connection." });
@@ -78,26 +222,28 @@
             };
 
             return (
-                <div className="min-h-screen flex items-center justify-center p-6 bg-blue-50">
-                    <div className="w-full max-w-sm bg-white rounded-2xl shadow-xl p-8">
-                        <h1 className="text-3xl font-bold text-blue-600 mb-2 text-center">Shift Tracker</h1>
-                        <p className="text-gray-500 text-center mb-8">Login to manage shifts</p>
-                        
+                <div className="min-h-screen flex items-center justify-center p-6 bg-gray-900">
+                    <div className="w-full max-w-sm bg-white rounded-2xl shadow-xl p-8 border-t-4 border-brand-600">
+                        <div className="text-center mb-8">
+                            <div className="bg-brand-600 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg shadow-brand-600/30">
+                                <Icons.Clock className="w-8 h-8 text-white" />
+                            </div>
+                            <h1 className="text-3xl font-bold text-gray-900 tracking-tight">Shift Tracker</h1>
+                        </div>
                         <form onSubmit={submit} className="space-y-4">
                             <div>
-                                <label className="text-xs font-bold text-gray-500 uppercase">Employee ID</label>
-                                <input className="w-full mt-1 p-3 border border-gray-200 rounded-lg bg-gray-50 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition" 
+                                <label className="text-xs font-bold text-gray-500 uppercase tracking-wider">Employee ID</label>
+                                <input className="w-full mt-1 p-3.5 border border-gray-200 rounded-xl bg-gray-50 focus:bg-white focus:ring-2 focus:ring-brand-500 outline-none transition" 
                                     value={form.id} onChange={e => setForm({...form, id: e.target.value})} placeholder="e.g. staff1" required />
                             </div>
                             <div>
-                                <label className="text-xs font-bold text-gray-500 uppercase">Password</label>
-                                <input type="password" className="w-full mt-1 p-3 border border-gray-200 rounded-lg bg-gray-50 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition" 
+                                <label className="text-xs font-bold text-gray-500 uppercase tracking-wider">Password</label>
+                                <input type="password" className="w-full mt-1 p-3.5 border border-gray-200 rounded-xl bg-gray-50 focus:bg-white focus:ring-2 focus:ring-brand-500 outline-none transition" 
                                     value={form.pass} onChange={e => setForm({...form, pass: e.target.value})} required />
                             </div>
-                            
-                            {status.error && <div className="text-red-500 text-sm text-center bg-red-50 p-2 rounded">{status.error}</div>}
-                            
-                            <button disabled={status.loading} className="w-full bg-blue-600 text-white py-3.5 rounded-xl font-bold shadow-lg shadow-blue-600/30 hover:bg-blue-700 transition disabled:opacity-50">
+                            {status.error && <div className="text-red-500 text-sm text-center bg-red-50 p-3 rounded-lg">{status.error}</div>}
+                            <button disabled={status.loading} className="w-full bg-brand-600 text-white py-4 rounded-xl font-bold shadow-lg shadow-brand-600/30 hover:bg-brand-700 transition disabled:opacity-50 flex items-center justify-center gap-2">
+                                {status.loading && <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full spin"></div>}
                                 {status.loading ? 'Verifying...' : 'Sign In'}
                             </button>
                         </form>
@@ -106,14 +252,72 @@
             );
         };
 
-        // --- COMPONENT: MODAL ---
+        // --- COMPONENT: MULTI-SELECT DROPDOWN ---
+        const MultiSelect = ({ options, selected, onChange }) => {
+            const [isOpen, setIsOpen] = useState(false);
+            const dropdownRef = useRef(null);
+
+            useEffect(() => {
+                const handleClickOutside = (event) => {
+                    if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+                        setIsOpen(false);
+                    }
+                };
+                document.addEventListener("mousedown", handleClickOutside);
+                return () => document.removeEventListener("mousedown", handleClickOutside);
+            }, []);
+
+            const toggleOption = (id) => {
+                if (selected.includes(id)) onChange(selected.filter(item => item !== id));
+                else onChange([...selected, id]);
+            };
+
+            const toggleAll = () => {
+                if (selected.length === options.length) onChange([]);
+                else onChange(options.map(o => o.id));
+            };
+
+            const getLabel = () => {
+                if (selected.length === 0) return "All Employees";
+                if (selected.length === options.length) return "All Employees Selected";
+                if (selected.length === 1) return options.find(o => o.id === selected[0])?.name;
+                return `${selected.length} Employees Selected`;
+            };
+
+            return (
+                <div className="relative" ref={dropdownRef}>
+                    <button onClick={() => setIsOpen(!isOpen)} className="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm text-left flex justify-between items-center focus:ring-1 focus:ring-brand-500 outline-none shadow-sm hover:bg-gray-100 transition">
+                        <span className={selected.length > 0 ? "text-brand-700 font-medium" : "text-gray-600"}>{getLabel()}</span>
+                        <Icons.ChevronDown />
+                    </button>
+                    {isOpen && (
+                        <div className="absolute z-[100] w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-2xl max-h-60 overflow-y-auto">
+                            <div onClick={toggleAll} className="p-2.5 border-b border-gray-100 flex items-center gap-2 cursor-pointer hover:bg-gray-50 sticky top-0 bg-white z-10">
+                                <div className={`w-4 h-4 border rounded flex items-center justify-center ${selected.length === options.length ? 'bg-brand-600 border-brand-600' : 'border-gray-300'}`}>
+                                    {selected.length === options.length && <div className="w-2 h-2 bg-white rounded-sm"></div>}
+                                </div>
+                                <span className="text-sm font-bold text-gray-700">Select All</span>
+                            </div>
+                            {options.map(opt => (
+                                <div key={opt.id} onClick={() => toggleOption(opt.id)} className="p-2.5 flex items-center gap-2 cursor-pointer hover:bg-gray-50">
+                                    <div className={`w-4 h-4 border rounded flex items-center justify-center ${selected.includes(opt.id) ? 'bg-brand-600 border-brand-600' : 'border-gray-300'}`}>
+                                        {selected.includes(opt.id) && <Icons.Check className="text-white w-3 h-3" />}
+                                    </div>
+                                    <span className="text-sm text-gray-600">{opt.name}</span>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        // --- COMPONENT: MODAL (Unchanged) ---
         const Modal = ({ isOpen, onClose, onSave, data, user, employees }) => {
             if (!isOpen) return null;
-            
             const [form, setForm] = useState({ startTime: '', endTime: '', additionalHours: 0, notes: '', targetEmployeeId: user.id });
             const [loading, setLoading] = useState(false);
 
-            // Setup Form Data
             useEffect(() => {
                 const toLocalISO = (dateStr) => {
                     if(!dateStr) return '';
@@ -121,93 +325,65 @@
                     const off = d.getTimezoneOffset() * 60000;
                     return new Date(d - off).toISOString().slice(0, 16);
                 };
-
                 if (data) {
-                    setForm({
-                        startTime: toLocalISO(data.startTime),
-                        endTime: toLocalISO(data.endTime),
-                        additionalHours: data.additionalHours,
-                        notes: data.notes || '',
-                        targetEmployeeId: data.employeeId
-                    });
+                    setForm({ startTime: toLocalISO(data.startTime), endTime: toLocalISO(data.endTime), additionalHours: data.additionalHours, notes: data.notes || '', targetEmployeeId: data.employeeId });
                 } else {
                     const now = new Date();
-                    setForm({
-                        startTime: toLocalISO(now),
-                        endTime: toLocalISO(new Date(now.getTime() + 28800000)), // +8h
-                        additionalHours: 0,
-                        notes: '',
-                        targetEmployeeId: user.id
-                    });
+                    const end = new Date(now.getTime() + 8 * 60 * 60 * 1000);
+                    setForm({ startTime: toLocalISO(now), endTime: toLocalISO(end), additionalHours: 0, notes: '', targetEmployeeId: user.id });
                 }
             }, [data, isOpen]);
 
             const handleSubmit = async (e) => {
                 e.preventDefault();
                 setLoading(true);
-                
-                // Admin Logic: Get name for selected ID
                 let targetName = user.name;
                 if (user.role === 'admin') {
                     const t = employees.find(emp => emp.id === form.targetEmployeeId);
                     if (t) targetName = t.name;
                 }
-
-                const payload = {
-                    data: { ...form, targetEmployeeName: targetName, rowIndex: data?.rowIndex, shiftId: data?.id },
-                    user: user
-                };
-
-                try {
-                    await onSave(payload);
-                    onClose();
-                } catch(err) {
-                    alert("Error saving shift");
-                }
+                try { await onSave({ data: { ...form, targetEmployeeName: targetName, rowIndex: data?.rowIndex, shiftId: data?.id }, user }); onClose(); } 
+                catch(err) { alert("Error saving shift"); }
                 setLoading(false);
             };
 
             return (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-                    <div className="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+                <div className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-sm">
+                    <div className="bg-white w-full sm:max-w-md sm:rounded-2xl rounded-t-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] animate-fade-in">
                         <div className="p-4 border-b bg-gray-50 flex justify-between items-center">
                             <h3 className="font-bold text-gray-800">{data ? 'Edit Shift' : 'Log Shift'}</h3>
-                            <button onClick={onClose} className="text-gray-400 hover:text-gray-600 text-2xl leading-none">&times;</button>
+                            <button onClick={onClose} className="text-gray-400 hover:text-gray-600 text-3xl leading-none">&times;</button>
                         </div>
-                        
-                        <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto">
-                            
+                        <form onSubmit={handleSubmit} className="p-6 space-y-5 overflow-y-auto">
                             {user.role === 'admin' && !data && (
                                 <div>
-                                    <label className="block text-xs font-bold uppercase text-gray-500 mb-1">Employee</label>
-                                    <select className="w-full p-3 bg-gray-50 border rounded-lg" value={form.targetEmployeeId} onChange={e => setForm({...form, targetEmployeeId: e.target.value})}>
+                                    <label className="block text-xs font-bold uppercase text-gray-500 mb-1.5">Employee</label>
+                                    <select className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl" value={form.targetEmployeeId} onChange={e => setForm({...form, targetEmployeeId: e.target.value})}>
                                         {employees.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}
                                     </select>
                                 </div>
                             )}
-
                             <div className="grid grid-cols-2 gap-4">
                                 <div>
-                                    <label className="block text-xs font-bold uppercase text-gray-500 mb-1">Start</label>
-                                    <input type="datetime-local" required className="w-full p-2 border rounded-lg text-sm" value={form.startTime} onChange={e => setForm({...form, startTime: e.target.value})} />
+                                    <label className="block text-xs font-bold uppercase text-gray-500 mb-1.5">Start Time</label>
+                                    <input type="datetime-local" required className="w-full p-2.5 border border-gray-200 rounded-xl text-sm bg-white" value={form.startTime} onChange={e => setForm({...form, startTime: e.target.value})} />
                                 </div>
                                 <div>
-                                    <label className="block text-xs font-bold uppercase text-gray-500 mb-1">End</label>
-                                    <input type="datetime-local" required className="w-full p-2 border rounded-lg text-sm" value={form.endTime} onChange={e => setForm({...form, endTime: e.target.value})} />
+                                    <label className="block text-xs font-bold uppercase text-gray-500 mb-1.5">End Time</label>
+                                    <input type="datetime-local" required className="w-full p-2.5 border border-gray-200 rounded-xl text-sm bg-white" value={form.endTime} onChange={e => setForm({...form, endTime: e.target.value})} />
                                 </div>
                             </div>
-
                             <div>
-                                <label className="block text-xs font-bold uppercase text-gray-500 mb-1">Additional Hours</label>
-                                <input type="number" step="0.1" className="w-full p-3 border rounded-lg" value={form.additionalHours} onChange={e => setForm({...form, additionalHours: e.target.value})} />
+                                <label className="block text-xs font-bold uppercase text-gray-500 mb-1.5">Additional Hours</label>
+                                <input type="number" step="0.1" className="w-full p-3 border border-gray-200 rounded-xl" value={form.additionalHours} onChange={e => setForm({...form, additionalHours: e.target.value})} />
+                                <p className="text-xs text-gray-400 mt-1">Use for overtime not captured by timestamps.</p>
                             </div>
-
                             <div>
-                                <label className="block text-xs font-bold uppercase text-gray-500 mb-1">Notes</label>
-                                <textarea rows="3" className="w-full p-3 border rounded-lg text-sm" placeholder="Any issues or comments..." value={form.notes} onChange={e => setForm({...form, notes: e.target.value})}></textarea>
+                                <label className="block text-xs font-bold uppercase text-gray-500 mb-1.5">Notes</label>
+                                <textarea rows="2" className="w-full p-3 border border-gray-200 rounded-xl text-sm" placeholder="Optional notes..." value={form.notes} onChange={e => setForm({...form, notes: e.target.value})}></textarea>
                             </div>
-
-                            <button disabled={loading} className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl shadow-lg shadow-blue-600/20 transition">
+                            <button disabled={loading} className="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-brand-600/20 transition flex justify-center gap-2">
+                                {loading && <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full spin"></div>}
                                 {loading ? 'Saving...' : 'Save Shift'}
                             </button>
                         </form>
@@ -222,123 +398,200 @@
             const [employees, setEmployees] = useState([]);
             const [loading, setLoading] = useState(true);
             const [modal, setModal] = useState({ open: false, data: null });
-            
-            // Data Fetching
+            const [showFilters, setShowFilters] = useState(false);
+            const [viewMode, setViewMode] = useState('list'); // 'list' or 'table'
+            const [filters, setFilters] = useState({ startDate: '', endDate: '', employeeIds: [] });
+
             const refresh = async () => {
                 setLoading(true);
                 try {
-                    const sData = await api('getShifts');
+                    const [sData, eData] = await Promise.all([
+                        api('getShifts'),
+                        user.role === 'admin' ? api('getEmployees') : Promise.resolve([])
+                    ]);
                     setShifts(sData);
-                    if(user.role === 'admin') {
-                        const eData = await api('getEmployees');
-                        setEmployees(eData);
-                    }
+                    if(eData.length) setEmployees(eData);
                 } catch (e) { console.error(e); }
                 setLoading(false);
             };
 
-            useEffect(() => { refresh(); }, []);
+            useEffect(() => {
+                const now = new Date();
+                const day = now.getDay();
+                const diff = now.getDate() - day + (day === 0 ? -6 : 1); 
+                const start = new Date(now); start.setDate(diff);
+                const end = new Date(start); end.setDate(start.getDate() + 6);
+                const toDateInput = (d) => { const offset = d.getTimezoneOffset() * 60000; return new Date(d - offset).toISOString().split('T')[0]; }
+                setFilters(prev => ({ ...prev, startDate: toDateInput(start), endDate: toDateInput(end) }));
+                refresh();
+            }, []);
 
-            const handleSave = async (payload) => {
-                await api('saveShift', payload);
-                await refresh();
+            const applyQuickFilter = (type) => {
+                const now = new Date();
+                let start, end;
+                const toDateInput = (d) => { const offset = d.getTimezoneOffset() * 60000; return new Date(d - offset).toISOString().split('T')[0]; }
+                if (type === 'week') {
+                    const day = now.getDay(); const diff = now.getDate() - day + (day === 0 ? -6 : 1); 
+                    start = new Date(now); start.setDate(diff);
+                    end = new Date(start); end.setDate(start.getDate() + 6);
+                } else if (type === 'month') {
+                    start = new Date(now.getFullYear(), now.getMonth(), 1);
+                    end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+                }
+                setFilters({ ...filters, startDate: toDateInput(start), endDate: toDateInput(end) });
             };
 
-            const handleDelete = async (rowIndex) => {
-                if(!confirm("Are you sure?")) return;
-                await api('deleteShift', { rowIndex, user });
-                await refresh();
-            };
+            const filteredShifts = useMemo(() => {
+                return shifts.filter(s => {
+                    if (user.role !== 'admin' && s.employeeId !== user.id) return false;
+                    const shiftDate = new Date(s.startTime).setHours(0,0,0,0);
+                    if (filters.startDate && shiftDate < new Date(filters.startDate).setHours(0,0,0,0)) return false;
+                    if (filters.endDate && shiftDate > new Date(filters.endDate).setHours(0,0,0,0)) return false;
+                    if (filters.employeeIds.length > 0 && !filters.employeeIds.includes(s.employeeId)) return false;
+                    return true;
+                });
+            }, [shifts, filters, user]);
 
-            // Filter Logic
-            const myShifts = user.role === 'admin' ? shifts : shifts.filter(s => s.employeeId === user.id);
+            const totalHours = filteredShifts.reduce((acc, curr) => acc + parseFloat(curr.totalHours || 0), 0).toFixed(2);
+            const handleSave = async (payload) => { await api('saveShift', payload); await refresh(); };
+            const handleDelete = async (rowIndex) => { if(confirm("Delete this shift?")) { await api('deleteShift', { rowIndex, user }); await refresh(); }};
+            const handleLogout = () => { localStorage.removeItem('shift_user'); onLogout(); };
+
+            if (loading && shifts.length === 0) return <div className="min-h-screen bg-gray-100 p-4 flex justify-center items-center"><div className="w-8 h-8 border-4 border-brand-200 border-t-brand-600 rounded-full spin"></div></div>;
 
             return (
-                <div className="min-h-screen pb-20">
+                <div className="min-h-screen bg-gray-100 pb-24">
                     {/* Header */}
-                    <header className="bg-white shadow-sm sticky top-0 z-10 px-4 py-4 flex justify-between items-center">
-                        <div>
-                            <h1 className="text-xl font-bold text-gray-800 tracking-tight">Shift Tracker</h1>
-                            <p className="text-xs text-gray-500 font-medium">Hi, {user.name}</p>
-                        </div>
-                        <button onClick={onLogout} className="p-2 text-gray-400 hover:text-red-500 bg-gray-50 rounded-full"><Icons.LogOut /></button>
-                    </header>
-
-                    {/* Content */}
-                    <main className="p-4 max-w-2xl mx-auto space-y-4">
-                        
-                        {/* Stats Card */}
-                        <div className="bg-gradient-to-r from-blue-600 to-blue-500 rounded-2xl p-5 text-white shadow-lg shadow-blue-500/30">
-                            <div className="text-blue-100 text-xs font-bold uppercase tracking-wider mb-1">Total Hours Logged</div>
-                            <div className="text-4xl font-bold">
-                                {myShifts.reduce((acc, cur) => acc + parseFloat(cur.totalHours || 0), 0).toFixed(2)}
-                                <span className="text-lg font-normal opacity-70 ml-1">hrs</span>
+                    <header className="bg-white sticky top-0 z-[50] px-4 py-3 shadow-sm border-b border-gray-200">
+                        <div className="max-w-2xl mx-auto flex justify-between items-center">
+                            <div className="flex items-center gap-2">
+                                <div className="w-9 h-9 bg-brand-600 rounded-lg flex items-center justify-center text-white shadow-md shadow-brand-600/20"><Icons.Clock /></div>
+                                <div>
+                                    <h1 className="text-lg font-bold text-gray-900 leading-tight">Shift Tracker</h1>
+                                    <p className="text-[10px] text-brand-600 font-bold uppercase tracking-wider">Logged in: {user.name}</p>
+                                </div>
+                            </div>
+                            <div className="flex gap-2">
+                                <button onClick={() => setShowFilters(!showFilters)} className={`p-2 rounded-lg transition ${showFilters ? 'bg-brand-100 text-brand-700' : 'bg-gray-100 text-gray-500'}`}><Icons.Filter /></button>
+                                <button onClick={handleLogout} className="p-2 text-gray-400 hover:text-red-500 bg-gray-100 rounded-lg"><Icons.LogOut /></button>
                             </div>
                         </div>
+                    </header>
 
-                        {/* Shift List */}
-                        <div className="space-y-3">
-                            {loading ? (
-                                <div className="flex justify-center py-8"><div className="w-8 h-8 border-4 border-blue-200 border-t-blue-600 rounded-full spin"></div></div>
-                            ) : myShifts.length === 0 ? (
-                                <div className="text-center text-gray-400 py-10">No shifts found. Tap + to add one.</div>
-                            ) : (
-                                myShifts.map((shift) => (
-                                    <div key={shift.id} className="bg-white rounded-xl p-4 card-shadow border border-transparent hover:border-blue-200 transition relative group">
-                                        <div className="flex justify-between items-start mb-2">
-                                            <div>
-                                                <h3 className="font-bold text-gray-800">{shift.employeeName}</h3>
-                                                <div className="flex items-center text-xs text-gray-500 mt-1 gap-1">
-                                                    <Icons.Clock />
-                                                    <span>{new Date(shift.startTime).toLocaleDateString()}</span>
-                                                    <span className="text-gray-300">|</span>
-                                                    <span>{new Date(shift.startTime).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})} - {new Date(shift.endTime).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</span>
+                    <main className="p-4 max-w-2xl mx-auto space-y-4 relative z-10">
+                        
+                        {/* FILTERS (z-30 to stay above cards) */}
+                        {showFilters && (
+                            <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm animate-fade-in space-y-4 relative z-30">
+                                <div className="flex justify-between items-center">
+                                    <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider">Filter Shifts</h3>
+                                    <button onClick={() => setFilters({startDate:'', endDate:'', employeeIds:[]})} className="text-xs text-brand-600 font-bold hover:underline">Reset All</button>
+                                </div>
+                                <div className="flex gap-2">
+                                    <button onClick={() => applyQuickFilter('week')} className="flex-1 py-2.5 bg-gray-50 border border-gray-200 text-xs font-semibold text-gray-600 rounded-lg hover:bg-brand-50 hover:border-brand-200 hover:text-brand-700 transition">This Week</button>
+                                    <button onClick={() => applyQuickFilter('month')} className="flex-1 py-2.5 bg-gray-50 border border-gray-200 text-xs font-semibold text-gray-600 rounded-lg hover:bg-brand-50 hover:border-brand-200 hover:text-brand-700 transition">This Month</button>
+                                </div>
+                                <div className="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label className="text-[10px] font-bold text-gray-400 uppercase mb-1 block">Start Date</label>
+                                        <input type="date" className="w-full p-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:ring-1 focus:ring-brand-500 outline-none" value={filters.startDate} onChange={e => setFilters({...filters, startDate: e.target.value})} />
+                                    </div>
+                                    <div>
+                                        <label className="text-[10px] font-bold text-gray-400 uppercase mb-1 block">End Date</label>
+                                        <input type="date" className="w-full p-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:ring-1 focus:ring-brand-500 outline-none" value={filters.endDate} onChange={e => setFilters({...filters, endDate: e.target.value})} />
+                                    </div>
+                                </div>
+                                {user.role === 'admin' && (
+                                    <div>
+                                        <label className="text-[10px] font-bold text-gray-400 uppercase mb-1 block">Employees</label>
+                                        <MultiSelect options={employees} selected={filters.employeeIds} onChange={(newIds) => setFilters({...filters, employeeIds: newIds})} />
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        {/* TOTALS CARD (z-10 to stay below dropdown) */}
+                        <div className="bg-gray-900 rounded-2xl p-5 text-white shadow-xl relative overflow-hidden border border-gray-800 z-10">
+                            <div className="relative z-10">
+                                <div className="flex justify-between items-start">
+                                    <div className="text-brand-500 text-xs font-bold uppercase tracking-wider mb-1">Total Hours Worked</div>
+                                    {loading && <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full spin"></div>}
+                                </div>
+                                <div className="flex items-baseline gap-1">
+                                    <span className="text-4xl font-bold tracking-tight">{totalHours}</span>
+                                    <span className="text-lg opacity-60 font-medium">hrs</span>
+                                </div>
+                                <div className="mt-2 text-xs text-gray-400 flex items-center gap-1">
+                                    {filters.startDate ? <span className="bg-gray-800 px-2 py-0.5 rounded text-gray-300">Filtered Range</span> : 'All time total'}
+                                </div>
+                            </div>
+                            <div className="absolute -right-6 -bottom-10 w-32 h-32 bg-brand-600/20 rounded-full blur-2xl"></div>
+                        </div>
+
+                        {/* VIEW TOGGLE (Owner Only) */}
+                        {user.role === 'admin' && (
+                            <div className="flex justify-center bg-gray-200 p-1 rounded-lg self-center w-fit mx-auto">
+                                <button onClick={() => setViewMode('list')} className={`px-4 py-1.5 text-xs font-bold rounded-md transition flex items-center gap-2 ${viewMode === 'list' ? 'bg-white text-gray-800 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}><Icons.List /> List</button>
+                                <button onClick={() => setViewMode('table')} className={`px-4 py-1.5 text-xs font-bold rounded-md transition flex items-center gap-2 ${viewMode === 'table' ? 'bg-white text-gray-800 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}><Icons.Table /> Report</button>
+                            </div>
+                        )}
+
+                        {/* LIST OR TABLE VIEW */}
+                        {viewMode === 'table' && user.role === 'admin' ? (
+                            <ReportTable shifts={filteredShifts} />
+                        ) : (
+                            <div className="space-y-3">
+                                {filteredShifts.length === 0 ? (
+                                    <div className="text-center py-12">
+                                        <div className="inline-block p-4 rounded-full bg-white shadow-sm text-gray-300 mb-3"><Icons.Clock className="w-8 h-8"/></div>
+                                        <p className="text-gray-500 font-medium">No shifts found.</p>
+                                    </div>
+                                ) : (
+                                    filteredShifts.map((shift) => (
+                                        <div key={shift.id} className="bg-white rounded-xl p-4 card-shadow border border-transparent hover:border-brand-300 transition group relative animate-fade-in">
+                                            <div className="flex justify-between items-start mb-2">
+                                                <div>
+                                                    <h3 className="font-bold text-gray-900">{shift.employeeName}</h3>
+                                                    <div className="flex items-center text-xs text-gray-500 mt-1.5 gap-1.5 font-medium">
+                                                        <span className="bg-gray-100 px-2 py-0.5 rounded text-gray-600 border border-gray-200">{formatDate(shift.startTime)}</span>
+                                                        <span className="text-gray-300">|</span>
+                                                        <span className="text-gray-600">{formatTime12(shift.startTime)} - {formatTime12(shift.endTime)}</span>
+                                                    </div>
+                                                </div>
+                                                <div className="text-right">
+                                                    <span className="block text-xl font-bold text-brand-600 leading-none">{shift.totalHours}h</span>
+                                                    {shift.additionalHours > 0 && <span className="text-[10px] text-white bg-brand-500 px-1.5 py-0.5 rounded font-bold inline-block mt-1 shadow-sm">+{shift.additionalHours} adj</span>}
                                                 </div>
                                             </div>
-                                            <div className="text-right">
-                                                <span className="block text-xl font-bold text-blue-600">{shift.totalHours}h</span>
-                                                {shift.additionalHours > 0 && <span className="text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded font-bold">+{shift.additionalHours} adj</span>}
+                                            {shift.notes && (
+                                                <div className="bg-orange-50 p-2.5 rounded-lg text-xs text-gray-700 flex gap-2 mt-3 border border-orange-100">
+                                                    <span className="text-brand-500 shrink-0 mt-0.5"><Icons.Note /></span>
+                                                    <span className="leading-relaxed">{shift.notes}</span>
+                                                </div>
+                                            )}
+                                            <div className="mt-3 pt-3 border-t border-gray-100 flex justify-end gap-3 sm:opacity-0 group-hover:opacity-100 transition-opacity">
+                                                <button onClick={() => setModal({open:true, data: shift})} className="flex items-center gap-1 text-xs font-bold text-gray-500 hover:text-brand-600 px-2 py-1 hover:bg-brand-50 rounded transition"><Icons.Edit /> EDIT</button>
+                                                <button onClick={() => handleDelete(shift.rowIndex)} className="flex items-center gap-1 text-xs font-bold text-gray-500 hover:text-red-600 px-2 py-1 hover:bg-red-50 rounded transition"><Icons.Trash /> DELETE</button>
                                             </div>
                                         </div>
-
-                                        {shift.notes && (
-                                            <div className="bg-gray-50 p-2 rounded text-sm text-gray-600 flex gap-2 mt-2">
-                                                <span className="text-gray-400 mt-0.5"><Icons.Note /></span>
-                                                {shift.notes}
-                                            </div>
-                                        )}
-
-                                        <div className="mt-3 pt-3 border-t border-gray-100 flex justify-end gap-3 opacity-60 hover:opacity-100 transition">
-                                            <button onClick={() => setModal({open:true, data: shift})} className="flex items-center gap-1 text-xs font-bold text-blue-600 px-2 py-1 hover:bg-blue-50 rounded"><Icons.Edit /> EDIT</button>
-                                            <button onClick={() => handleDelete(shift.rowIndex)} className="flex items-center gap-1 text-xs font-bold text-red-500 px-2 py-1 hover:bg-red-50 rounded"><Icons.Trash /> DELETE</button>
-                                        </div>
-                                    </div>
-                                ))
-                            )}
-                        </div>
+                                    ))
+                                )}
+                            </div>
+                        )}
                     </main>
 
                     {/* FAB */}
-                    <button onClick={() => setModal({open: true, data: null})} className="fixed bottom-6 right-6 w-14 h-14 bg-blue-600 text-white rounded-full shadow-xl shadow-blue-600/40 flex items-center justify-center active:scale-95 transition z-40">
-                        <Icons.Plus />
-                    </button>
-
-                    <Modal 
-                        isOpen={modal.open} 
-                        onClose={() => setModal({open:false, data: null})}
-                        onSave={handleSave}
-                        data={modal.data}
-                        user={user}
-                        employees={employees}
-                    />
+                    <button onClick={() => setModal({open: true, data: null})} className="fixed bottom-6 right-6 w-14 h-14 bg-brand-600 text-white rounded-full shadow-xl shadow-brand-600/40 flex items-center justify-center active:scale-95 transition hover:bg-brand-700 z-40"><Icons.Plus /></button>
+                    <Modal isOpen={modal.open} onClose={() => setModal({open:false, data: null})} onSave={handleSave} data={modal.data} user={user} employees={employees} />
                 </div>
             );
         };
 
-        // APP ROOT
         const App = () => {
             const [user, setUser] = useState(null);
-            // In a real app, you'd check localStorage here to persist login
+            const [checking, setChecking] = useState(true);
+            useEffect(() => { const saved = localStorage.getItem('shift_user'); if (saved) setUser(JSON.parse(saved)); setChecking(false); }, []);
+            if (checking) return <div className="min-h-screen flex items-center justify-center bg-gray-100"><div className="w-8 h-8 border-4 border-brand-200 border-t-brand-600 rounded-full spin"></div></div>;
             return user ? <Dashboard user={user} onLogout={() => setUser(null)} /> : <Login onLogin={setUser} />;
         };
 
