@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Shift Tracker</title>
+    
+    <!-- LIBRARIES -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        /* Mobile-first tweaks */
+        body { -webkit-tap-highlight-color: transparent; background-color: #f8fafc; }
+        .card-shadow { box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05); }
+        input, textarea, select { font-size: 16px; } /* Prevents iOS zoom */
+        .spin { animation: spin 1s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // ==========================================
+        // CONFIGURATION
+        // ==========================================
+        const API_URL = "https://script.google.com/macros/s/AKfycbzuyunH4WpSY0m6F4NWIRip9zaOG3S8NR5pCT5QalwRB1LwciEiL1TRGkQDsS3Jo-gC/exec"; 
+        // ==========================================
+
+        // ICONS (Embedded for reliability)
+        const Icons = {
+            Plus: () => <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4"/></svg>,
+            Edit: () => <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>,
+            Trash: () => <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>,
+            Clock: () => <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>,
+            Note: () => <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"/></svg>,
+            LogOut: () => <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        };
+
+        const { useState, useEffect, useMemo } = React;
+
+        // API HELPER
+        const api = async (action, payload = null) => {
+            if(API_URL.includes("PASTE_YOUR")) throw new Error("Setup: Please paste your API URL in index.html");
+            
+            // GET
+            if (!payload) {
+                const res = await fetch(`${API_URL}?action=${action}`);
+                return await res.json();
+            }
+            
+            // POST (Using text/plain to bypass CORS preflight)
+            const res = await fetch(API_URL, {
+                method: 'POST',
+                body: JSON.stringify({ action, ...payload })
+            });
+            return await res.json();
+        };
+
+        // --- COMPONENT: LOGIN ---
+        const Login = ({ onLogin }) => {
+            const [form, setForm] = useState({ id: '', pass: '' });
+            const [status, setStatus] = useState({ loading: false, error: '' });
+
+            const submit = async (e) => {
+                e.preventDefault();
+                setStatus({ loading: true, error: '' });
+                try {
+                    const res = await api('login', { id: form.id, password: form.pass });
+                    if (res.success) onLogin(res.user);
+                    else setStatus({ loading: false, error: res.message });
+                } catch (err) {
+                    setStatus({ loading: false, error: "Network Error. Check connection." });
+                }
+            };
+
+            return (
+                <div className="min-h-screen flex items-center justify-center p-6 bg-blue-50">
+                    <div className="w-full max-w-sm bg-white rounded-2xl shadow-xl p-8">
+                        <h1 className="text-3xl font-bold text-blue-600 mb-2 text-center">Shift Tracker</h1>
+                        <p className="text-gray-500 text-center mb-8">Login to manage shifts</p>
+                        
+                        <form onSubmit={submit} className="space-y-4">
+                            <div>
+                                <label className="text-xs font-bold text-gray-500 uppercase">Employee ID</label>
+                                <input className="w-full mt-1 p-3 border border-gray-200 rounded-lg bg-gray-50 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition" 
+                                    value={form.id} onChange={e => setForm({...form, id: e.target.value})} placeholder="e.g. staff1" required />
+                            </div>
+                            <div>
+                                <label className="text-xs font-bold text-gray-500 uppercase">Password</label>
+                                <input type="password" className="w-full mt-1 p-3 border border-gray-200 rounded-lg bg-gray-50 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition" 
+                                    value={form.pass} onChange={e => setForm({...form, pass: e.target.value})} required />
+                            </div>
+                            
+                            {status.error && <div className="text-red-500 text-sm text-center bg-red-50 p-2 rounded">{status.error}</div>}
+                            
+                            <button disabled={status.loading} className="w-full bg-blue-600 text-white py-3.5 rounded-xl font-bold shadow-lg shadow-blue-600/30 hover:bg-blue-700 transition disabled:opacity-50">
+                                {status.loading ? 'Verifying...' : 'Sign In'}
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            );
+        };
+
+        // --- COMPONENT: MODAL ---
+        const Modal = ({ isOpen, onClose, onSave, data, user, employees }) => {
+            if (!isOpen) return null;
+            
+            const [form, setForm] = useState({ startTime: '', endTime: '', additionalHours: 0, notes: '', targetEmployeeId: user.id });
+            const [loading, setLoading] = useState(false);
+
+            // Setup Form Data
+            useEffect(() => {
+                const toLocalISO = (dateStr) => {
+                    if(!dateStr) return '';
+                    const d = new Date(dateStr);
+                    const off = d.getTimezoneOffset() * 60000;
+                    return new Date(d - off).toISOString().slice(0, 16);
+                };
+
+                if (data) {
+                    setForm({
+                        startTime: toLocalISO(data.startTime),
+                        endTime: toLocalISO(data.endTime),
+                        additionalHours: data.additionalHours,
+                        notes: data.notes || '',
+                        targetEmployeeId: data.employeeId
+                    });
+                } else {
+                    const now = new Date();
+                    setForm({
+                        startTime: toLocalISO(now),
+                        endTime: toLocalISO(new Date(now.getTime() + 28800000)), // +8h
+                        additionalHours: 0,
+                        notes: '',
+                        targetEmployeeId: user.id
+                    });
+                }
+            }, [data, isOpen]);
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                setLoading(true);
+                
+                // Admin Logic: Get name for selected ID
+                let targetName = user.name;
+                if (user.role === 'admin') {
+                    const t = employees.find(emp => emp.id === form.targetEmployeeId);
+                    if (t) targetName = t.name;
+                }
+
+                const payload = {
+                    data: { ...form, targetEmployeeName: targetName, rowIndex: data?.rowIndex, shiftId: data?.id },
+                    user: user
+                };
+
+                try {
+                    await onSave(payload);
+                    onClose();
+                } catch(err) {
+                    alert("Error saving shift");
+                }
+                setLoading(false);
+            };
+
+            return (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+                    <div className="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+                        <div className="p-4 border-b bg-gray-50 flex justify-between items-center">
+                            <h3 className="font-bold text-gray-800">{data ? 'Edit Shift' : 'Log Shift'}</h3>
+                            <button onClick={onClose} className="text-gray-400 hover:text-gray-600 text-2xl leading-none">&times;</button>
+                        </div>
+                        
+                        <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto">
+                            
+                            {user.role === 'admin' && !data && (
+                                <div>
+                                    <label className="block text-xs font-bold uppercase text-gray-500 mb-1">Employee</label>
+                                    <select className="w-full p-3 bg-gray-50 border rounded-lg" value={form.targetEmployeeId} onChange={e => setForm({...form, targetEmployeeId: e.target.value})}>
+                                        {employees.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}
+                                    </select>
+                                </div>
+                            )}
+
+                            <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label className="block text-xs font-bold uppercase text-gray-500 mb-1">Start</label>
+                                    <input type="datetime-local" required className="w-full p-2 border rounded-lg text-sm" value={form.startTime} onChange={e => setForm({...form, startTime: e.target.value})} />
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-bold uppercase text-gray-500 mb-1">End</label>
+                                    <input type="datetime-local" required className="w-full p-2 border rounded-lg text-sm" value={form.endTime} onChange={e => setForm({...form, endTime: e.target.value})} />
+                                </div>
+                            </div>
+
+                            <div>
+                                <label className="block text-xs font-bold uppercase text-gray-500 mb-1">Additional Hours</label>
+                                <input type="number" step="0.1" className="w-full p-3 border rounded-lg" value={form.additionalHours} onChange={e => setForm({...form, additionalHours: e.target.value})} />
+                            </div>
+
+                            <div>
+                                <label className="block text-xs font-bold uppercase text-gray-500 mb-1">Notes</label>
+                                <textarea rows="3" className="w-full p-3 border rounded-lg text-sm" placeholder="Any issues or comments..." value={form.notes} onChange={e => setForm({...form, notes: e.target.value})}></textarea>
+                            </div>
+
+                            <button disabled={loading} className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl shadow-lg shadow-blue-600/20 transition">
+                                {loading ? 'Saving...' : 'Save Shift'}
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            );
+        };
+
+        // --- COMPONENT: DASHBOARD ---
+        const Dashboard = ({ user, onLogout }) => {
+            const [shifts, setShifts] = useState([]);
+            const [employees, setEmployees] = useState([]);
+            const [loading, setLoading] = useState(true);
+            const [modal, setModal] = useState({ open: false, data: null });
+            
+            // Data Fetching
+            const refresh = async () => {
+                setLoading(true);
+                try {
+                    const sData = await api('getShifts');
+                    setShifts(sData);
+                    if(user.role === 'admin') {
+                        const eData = await api('getEmployees');
+                        setEmployees(eData);
+                    }
+                } catch (e) { console.error(e); }
+                setLoading(false);
+            };
+
+            useEffect(() => { refresh(); }, []);
+
+            const handleSave = async (payload) => {
+                await api('saveShift', payload);
+                await refresh();
+            };
+
+            const handleDelete = async (rowIndex) => {
+                if(!confirm("Are you sure?")) return;
+                await api('deleteShift', { rowIndex, user });
+                await refresh();
+            };
+
+            // Filter Logic
+            const myShifts = user.role === 'admin' ? shifts : shifts.filter(s => s.employeeId === user.id);
+
+            return (
+                <div className="min-h-screen pb-20">
+                    {/* Header */}
+                    <header className="bg-white shadow-sm sticky top-0 z-10 px-4 py-4 flex justify-between items-center">
+                        <div>
+                            <h1 className="text-xl font-bold text-gray-800 tracking-tight">Shift Tracker</h1>
+                            <p className="text-xs text-gray-500 font-medium">Hi, {user.name}</p>
+                        </div>
+                        <button onClick={onLogout} className="p-2 text-gray-400 hover:text-red-500 bg-gray-50 rounded-full"><Icons.LogOut /></button>
+                    </header>
+
+                    {/* Content */}
+                    <main className="p-4 max-w-2xl mx-auto space-y-4">
+                        
+                        {/* Stats Card */}
+                        <div className="bg-gradient-to-r from-blue-600 to-blue-500 rounded-2xl p-5 text-white shadow-lg shadow-blue-500/30">
+                            <div className="text-blue-100 text-xs font-bold uppercase tracking-wider mb-1">Total Hours Logged</div>
+                            <div className="text-4xl font-bold">
+                                {myShifts.reduce((acc, cur) => acc + parseFloat(cur.totalHours || 0), 0).toFixed(2)}
+                                <span className="text-lg font-normal opacity-70 ml-1">hrs</span>
+                            </div>
+                        </div>
+
+                        {/* Shift List */}
+                        <div className="space-y-3">
+                            {loading ? (
+                                <div className="flex justify-center py-8"><div className="w-8 h-8 border-4 border-blue-200 border-t-blue-600 rounded-full spin"></div></div>
+                            ) : myShifts.length === 0 ? (
+                                <div className="text-center text-gray-400 py-10">No shifts found. Tap + to add one.</div>
+                            ) : (
+                                myShifts.map((shift) => (
+                                    <div key={shift.id} className="bg-white rounded-xl p-4 card-shadow border border-transparent hover:border-blue-200 transition relative group">
+                                        <div className="flex justify-between items-start mb-2">
+                                            <div>
+                                                <h3 className="font-bold text-gray-800">{shift.employeeName}</h3>
+                                                <div className="flex items-center text-xs text-gray-500 mt-1 gap-1">
+                                                    <Icons.Clock />
+                                                    <span>{new Date(shift.startTime).toLocaleDateString()}</span>
+                                                    <span className="text-gray-300">|</span>
+                                                    <span>{new Date(shift.startTime).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})} - {new Date(shift.endTime).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</span>
+                                                </div>
+                                            </div>
+                                            <div className="text-right">
+                                                <span className="block text-xl font-bold text-blue-600">{shift.totalHours}h</span>
+                                                {shift.additionalHours > 0 && <span className="text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded font-bold">+{shift.additionalHours} adj</span>}
+                                            </div>
+                                        </div>
+
+                                        {shift.notes && (
+                                            <div className="bg-gray-50 p-2 rounded text-sm text-gray-600 flex gap-2 mt-2">
+                                                <span className="text-gray-400 mt-0.5"><Icons.Note /></span>
+                                                {shift.notes}
+                                            </div>
+                                        )}
+
+                                        <div className="mt-3 pt-3 border-t border-gray-100 flex justify-end gap-3 opacity-60 hover:opacity-100 transition">
+                                            <button onClick={() => setModal({open:true, data: shift})} className="flex items-center gap-1 text-xs font-bold text-blue-600 px-2 py-1 hover:bg-blue-50 rounded"><Icons.Edit /> EDIT</button>
+                                            <button onClick={() => handleDelete(shift.rowIndex)} className="flex items-center gap-1 text-xs font-bold text-red-500 px-2 py-1 hover:bg-red-50 rounded"><Icons.Trash /> DELETE</button>
+                                        </div>
+                                    </div>
+                                ))
+                            )}
+                        </div>
+                    </main>
+
+                    {/* FAB */}
+                    <button onClick={() => setModal({open: true, data: null})} className="fixed bottom-6 right-6 w-14 h-14 bg-blue-600 text-white rounded-full shadow-xl shadow-blue-600/40 flex items-center justify-center active:scale-95 transition z-40">
+                        <Icons.Plus />
+                    </button>
+
+                    <Modal 
+                        isOpen={modal.open} 
+                        onClose={() => setModal({open:false, data: null})}
+                        onSave={handleSave}
+                        data={modal.data}
+                        user={user}
+                        employees={employees}
+                    />
+                </div>
+            );
+        };
+
+        // APP ROOT
+        const App = () => {
+            const [user, setUser] = useState(null);
+            // In a real app, you'd check localStorage here to persist login
+            return user ? <Dashboard user={user} onLogout={() => setUser(null)} /> : <Login onLogin={setUser} />;
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
