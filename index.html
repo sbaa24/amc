@@ -3,52 +3,36 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Shift Tracker</title>
+    <title>Mission Mozzarella</title>
     
-    <!-- LIBRARIES -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
     <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 
     <script>
-        // Custom Tailwind Configuration for "Pizza Amalfi" Colors
         tailwind.config = {
             theme: {
                 extend: {
                     colors: {
-                        brand: {
-                            50: '#fff7ed',
-                            100: '#ffedd5',
-                            200: '#fed7aa',
-                            300: '#fdba74',
-                            400: '#fb923c',
-                            500: '#f97316',
-                            600: '#ea580c', // Primary Orange
-                            700: '#c2410c',
-                            800: '#9a3412',
-                            900: '#7c2d12',
-                            950: '#431407',
-                        }
+                        brand: { 50:'#fff7ed', 100:'#ffedd5', 200:'#fed7aa', 300:'#fdba74', 400:'#fb923c', 500:'#f97316', 600:'#ea580c', 700:'#c2410c', 800:'#9a3412', 900:'#7c2d12', 950:'#431407' }
+                    },
+                    animation: {
+                        'slide-up': 'slideUp 0.3s ease-out',
+                        'fade-in': 'fadeIn 0.2s ease-out'
+                    },
+                    keyframes: {
+                        slideUp: { '0%': { transform: 'translateY(20px)', opacity: 0 }, '100%': { transform: 'translateY(0)', opacity: 1 } },
+                        fadeIn: { '0%': { opacity: 0 }, '100%': { opacity: 1 } }
                     }
                 }
             }
         }
     </script>
-
     <style>
-        /* Mobile-first tweaks */
-        body { -webkit-tap-highlight-color: transparent; background-color: #111827; /* Dark bg */ }
-        .card-shadow { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); }
+        body { background-color: #111827; -webkit-tap-highlight-color: transparent; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
         input, select, textarea { font-size: 16px !important; } 
-        
-        /* Animations */
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
-        @keyframes spin { 100% { transform: rotate(360deg); } }
-        .spin { animation: spin 0.8s linear infinite; }
     </style>
 </head>
 <body>
@@ -56,172 +40,191 @@
 
     <script type="text/babel">
         // ==========================================
-        // 🔴 CONFIGURATION: PASTE YOUR URL HERE 🔴
+        // 🔴 PASTE WEB APP URL HERE 🔴
         // ==========================================
-        const API_URL = "https://script.google.com/macros/s/AKfycbzuyunH4WpSY0m6F4NWIRip9zaOG3S8NR5pCT5QalwRB1LwciEiL1TRGkQDsS3Jo-gC/exec"; 
+        const API_URL = "https://script.google.com/macros/s/AKfycbztnMY_3aOtfOKk1-U__uFCWOYOWbbV5UT8CLoZsCIj6yDgWECzjyGb45dUNHap2l9F/exec"; 
         // ==========================================
 
-        // ICONS
         const Icons = {
+            Home: () => <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>,
+            Calendar: () => <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>,
+            Chart: () => <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 002 2h2a2 2 0 002-2z"/></svg>,
+            More: () => <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16"/></svg>,
             Plus: () => <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4"/></svg>,
             Edit: () => <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>,
             Trash: () => <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>,
-            Clock: () => <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>,
-            Note: () => <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"/></svg>,
+            Clock: () => <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>,
             LogOut: () => <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>,
-            Filter: () => <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>,
-            Check: () => <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7"/></svg>,
+            Filter: () => <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>,
             ChevronDown: () => <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"/></svg>,
+            Check: () => <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7"/></svg>,
             List: () => <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>,
-            Table: () => <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 10h18M3 14h18m-9-4v8m-7-4h14M4 6h16a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V8a2 2 0 012-2z"/></svg>
+            Table: () => <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 10h18M3 14h18m-9-4v8m-7-4h14M4 6h16a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V8a2 2 0 012-2z"/></svg>,
+            Moon: () => <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>,
+            Users: () => <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>,
+            Admin: () => <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
         };
 
         const { useState, useEffect, useMemo, useRef } = React;
 
         // --- UTILS ---
-        const formatTime12 = (dateStr) => {
-            if (!dateStr) return "";
-            return new Date(dateStr).toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true });
-        };
-
-        const formatDateWithDay = (dateStr) => {
-            if (!dateStr) return "";
-            // Returns "Wed 20/11/25"
-            return new Date(dateStr).toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: '2-digit', year: '2-digit' });
-        };
-
-        const formatDateOnly = (dateStr) => {
-            if (!dateStr) return "";
-            return new Date(dateStr).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: '2-digit' });
-        };
-
-        const getDayName = (dateStr) => {
-            if (!dateStr) return "";
-            return new Date(dateStr).toLocaleDateString('en-GB', { weekday: 'short' });
-        };
-
         const api = async (action, payload = null) => {
-            if(API_URL.includes("PASTE_YOUR")) throw new Error("⚠️ Please update API_URL in index.html");
-            if (!payload) { const res = await fetch(`${API_URL}?action=${action}`); return await res.json(); }
-            const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action, ...payload }) });
+            if(API_URL.includes("PASTE_YOUR")) { alert("Please setup API URL"); return; }
+            const res = payload 
+                ? await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action, ...payload }) })
+                : await fetch(`${API_URL}?action=${action}`);
             return await res.json();
         };
+        const formatTime12 = (d) => d ? new Date(d).toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true }) : "";
+        const formatDate = (d) => d ? new Date(d).toLocaleDateString('en-GB', { weekday:'short', day:'2-digit', month:'2-digit', year:'2-digit' }) : "";
+        const formatDateOnly = (d) => d ? new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: '2-digit' }) : "";
+        const getDayName = (d) => d ? new Date(d).toLocaleDateString('en-GB', { weekday: 'short' }) : "";
+        const toLocalISO = (d) => { const offset = d.getTimezoneOffset()*60000; return new Date(d - offset).toISOString().slice(0, 16); };
+        const getToDateInput = (d) => { const offset = d.getTimezoneOffset() * 60000; return new Date(d - offset).toISOString().split('T')[0]; }
 
-        // --- COMPONENT: REPORT TABLE ---
-        const ReportTable = ({ shifts }) => {
-            const [groupBy, setGroupBy] = useState('date');
+        // --- COMPONENTS ---
 
-            const groups = useMemo(() => {
-                const grouped = {};
-                shifts.forEach(s => {
-                    const dateKey = new Date(s.startTime).toDateString();
-                    const empKey = s.employeeId;
-                    const key = groupBy === 'date' ? dateKey : empKey;
-
-                    if (!grouped[key]) {
-                        grouped[key] = {
-                            key,
-                            label: groupBy === 'date' 
-                                ? `${formatDateOnly(s.startTime)} (${getDayName(s.startTime)})` 
-                                : s.employeeName,
-                            shifts: [],
-                            total: 0
-                        };
-                    }
-                    grouped[key].shifts.push(s);
-                    grouped[key].total += parseFloat(s.totalHours);
-                });
-                return Object.values(grouped).sort((a, b) => {
-                    if (groupBy === 'date') return new Date(a.shifts[0].startTime) - new Date(b.shifts[0].startTime);
-                    return a.label.localeCompare(b.label);
-                });
-            }, [shifts, groupBy]);
-
-            const grandTotal = shifts.reduce((acc, s) => acc + parseFloat(s.totalHours), 0).toFixed(2);
-
-            return (
-                <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden animate-fade-in mt-4">
-                    <div className="p-3 bg-gray-50 border-b border-gray-200 flex flex-col sm:flex-row justify-between items-center gap-3">
-                        <h3 className="font-bold text-gray-700 text-xs uppercase tracking-wider">Detailed Report</h3>
-                        <div className="flex bg-white rounded-lg border border-gray-300 p-1 shadow-sm">
-                            <span className="px-2 py-1 text-[10px] font-bold text-gray-400 uppercase flex items-center">Group By:</span>
-                            <button onClick={() => setGroupBy('date')} className={`px-3 py-1 text-xs font-bold rounded-md transition ${groupBy === 'date' ? 'bg-brand-100 text-brand-700 shadow-sm' : 'text-gray-500 hover:bg-gray-50'}`}>Date</button>
-                            <button onClick={() => setGroupBy('employee')} className={`px-3 py-1 text-xs font-bold rounded-md transition ${groupBy === 'employee' ? 'bg-brand-100 text-brand-700 shadow-sm' : 'text-gray-500 hover:bg-gray-50'}`}>Employee</button>
-                        </div>
-                    </div>
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-sm text-left">
-                            <thead className="bg-gray-100 text-gray-500 font-bold uppercase text-[10px] tracking-wider border-b border-gray-200">
-                                <tr>
-                                    <th className="px-4 py-3">Day</th>
-                                    <th className="px-4 py-3">Date</th>
-                                    <th className="px-4 py-3">Employee</th>
-                                    <th className="px-4 py-3 text-right">Hours</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-gray-100">
-                                {groups.length === 0 && (<tr><td colSpan="4" className="p-8 text-center text-gray-400 italic">No data for selected range</td></tr>)}
-                                {groups.map(group => (
-                                    <React.Fragment key={group.key}>
-                                        <tr className="bg-orange-50/50">
-                                            <td colSpan="3" className="px-4 py-2 font-bold text-brand-800 text-xs uppercase border-l-4 border-brand-500">{group.label}</td>
-                                            <td className="px-4 py-2 text-right font-bold text-brand-700 bg-orange-100/50">Subtotal: {group.total.toFixed(2)}</td>
-                                        </tr>
-                                        {group.shifts.map(s => (
-                                            <tr key={s.id} className="hover:bg-gray-50 transition">
-                                                <td className="px-4 py-2 text-gray-500 text-xs">{getDayName(s.startTime)}</td>
-                                                <td className="px-4 py-2 text-gray-600 font-mono text-xs">{formatDateOnly(s.startTime)}</td>
-                                                <td className="px-4 py-2 font-medium text-gray-900">{s.employeeName}</td>
-                                                <td className="px-4 py-2 text-right text-gray-600 font-mono">{s.totalHours}</td>
-                                            </tr>
-                                        ))}
-                                    </React.Fragment>
-                                ))}
-                            </tbody>
-                            <tfoot className="bg-gray-900 text-white border-t-2 border-brand-500">
-                                <tr>
-                                    <td colSpan="3" className="px-4 py-4 font-bold text-right uppercase text-xs tracking-widest text-gray-400">Grand Total</td>
-                                    <td className="px-4 py-4 text-right font-bold text-brand-400 text-xl">{grandTotal}</td>
-                                </tr>
-                            </tfoot>
-                        </table>
-                    </div>
-                </div>
-            );
-        };
-
-        // --- COMPONENT: LOGIN ---
         const Login = ({ onLogin }) => {
             const [form, setForm] = useState({ id: '', pass: '' });
-            const [status, setStatus] = useState({ loading: false, error: '' });
+            const [loading, setLoading] = useState(false);
             const submit = async (e) => {
-                e.preventDefault(); setStatus({ loading: true, error: '' });
+                e.preventDefault(); setLoading(true);
                 try {
                     const res = await api('login', { id: form.id, password: form.pass });
                     if (res.success) { localStorage.setItem('shift_user', JSON.stringify(res.user)); onLogin(res.user); }
-                    else setStatus({ loading: false, error: res.message });
-                } catch (err) { setStatus({ loading: false, error: "Network Error. Check connection." }); }
+                    else alert(res.message);
+                } catch(e) { alert("Connection Error"); }
+                setLoading(false);
             };
             return (
                 <div className="min-h-screen flex items-center justify-center p-6 bg-gray-900">
-                    <div className="w-full max-w-sm bg-white rounded-2xl shadow-xl p-8 border-t-4 border-brand-600">
+                    <div className="w-full max-w-sm bg-white rounded-2xl shadow-xl p-8 border-t-4 border-brand-600 animate-slide-up">
                         <div className="text-center mb-8">
-                            <div className="bg-brand-600 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg shadow-brand-600/30"><Icons.Clock className="w-8 h-8 text-white" /></div>
-                            <h1 className="text-3xl font-bold text-gray-900 tracking-tight">Shift Tracker</h1>
-
+                            <h1 className="text-3xl font-bold text-gray-900">Mission Mozzarella</h1>
+                            <p className="text-brand-600 font-bold">Staff Portal</p>
                         </div>
                         <form onSubmit={submit} className="space-y-4">
-                            <div><label className="text-xs font-bold text-gray-500 uppercase tracking-wider">Employee ID</label><input className="w-full mt-1 p-3.5 border border-gray-200 rounded-xl bg-gray-50 focus:bg-white focus:ring-2 focus:ring-brand-500 outline-none transition" value={form.id} onChange={e => setForm({...form, id: e.target.value})} placeholder="e.g. firstname_lastname" required /></div>
-                            <div><label className="text-xs font-bold text-gray-500 uppercase tracking-wider">Password</label><input type="password" className="w-full mt-1 p-3.5 border border-gray-200 rounded-xl bg-gray-50 focus:bg-white focus:ring-2 focus:ring-brand-500 outline-none transition" value={form.pass} onChange={e => setForm({...form, pass: e.target.value})} required /></div>
-                            {status.error && <div className="text-red-500 text-sm text-center bg-red-50 p-3 rounded-lg">{status.error}</div>}
-                            <button disabled={status.loading} className="w-full bg-brand-600 text-white py-4 rounded-xl font-bold shadow-lg shadow-brand-600/30 hover:bg-brand-700 transition disabled:opacity-50 flex items-center justify-center gap-2">{status.loading ? 'Verifying...' : 'Sign In'}</button>
+                            <input className="w-full p-3 border rounded-xl" value={form.id} onChange={e=>setForm({...form, id: e.target.value})} placeholder="Employee ID" required />
+                            <input type="password" className="w-full p-3 border rounded-xl" value={form.pass} onChange={e=>setForm({...form, pass: e.target.value})} placeholder="Password" required />
+                            <button disabled={loading} className="w-full bg-brand-600 text-white py-4 rounded-xl font-bold">{loading?'Verifying...':'Login'}</button>
                         </form>
                     </div>
                 </div>
             );
         };
 
-        // --- COMPONENT: MULTI-SELECT DROPDOWN ---
+        const ShiftModal = ({ isOpen, onClose, onSave, data, user, employees }) => {
+            if (!isOpen) return null;
+            const [form, setForm] = useState({ startTime: '', endTime: '', additionalHours: 0, notes: '', targetEmployeeId: user.id });
+            useEffect(() => {
+                if (data) {
+                    setForm({
+                        startTime: toLocalISO(new Date(data.startTime)),
+                        endTime: toLocalISO(new Date(data.endTime)),
+                        additionalHours: data.additionalHours || 0,
+                        notes: data.notes || '',
+                        targetEmployeeId: data.employeeId || user.id
+                    });
+                } else {
+                    const now = new Date();
+                    setForm({ startTime: toLocalISO(now), endTime: toLocalISO(new Date(now.getTime()+28800000)), additionalHours: 0, notes: '', targetEmployeeId: user.id });
+                }
+            }, [data, isOpen]);
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                let targetName = user.name;
+                if (user.role === 'admin') { const t = employees.find(e => e.id === form.targetEmployeeId); if (t) targetName = t.name; }
+                await onSave({ data: { ...form, targetEmployeeName: targetName, rowIndex: data?.rowIndex, shiftId: data?.id }, user });
+                onClose();
+            };
+            return (
+                <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm p-0 sm:p-4">
+                    <div className="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl shadow-2xl animate-slide-up p-6">
+                        <div className="flex justify-between mb-4"><h3 className="font-bold text-lg">{data?.shiftId ? 'Edit Shift' : 'Log Shift'}</h3><button onClick={onClose} className="text-2xl">&times;</button></div>
+                        <form onSubmit={handleSubmit} className="space-y-4">
+                            {user.role === 'admin' && !data?.shiftId && (
+                                <select className="w-full p-3 border rounded-xl" value={form.targetEmployeeId} onChange={e=>setForm({...form, targetEmployeeId: e.target.value})}>
+                                    {employees.map(e=><option key={e.id} value={e.id}>{e.name}</option>)}
+                                </select>
+                            )}
+                            <div className="grid grid-cols-2 gap-3">
+                                <div><label className="text-xs font-bold text-gray-500 uppercase">Start</label><input type="datetime-local" className="w-full p-2 border rounded-lg" value={form.startTime} onChange={e=>setForm({...form, startTime: e.target.value})} required/></div>
+                                <div><label className="text-xs font-bold text-gray-500 uppercase">End</label><input type="datetime-local" className="w-full p-2 border rounded-lg" value={form.endTime} onChange={e=>setForm({...form, endTime: e.target.value})} required/></div>
+                            </div>
+                            <div><label className="text-xs font-bold text-gray-500 uppercase">Adj. Hours</label><input type="number" step="0.1" className="w-full p-2 border rounded-lg" value={form.additionalHours} onChange={e=>setForm({...form, additionalHours: e.target.value})}/></div>
+                            <textarea className="w-full p-2 border rounded-lg" placeholder="Notes..." value={form.notes} onChange={e=>setForm({...form, notes: e.target.value})}></textarea>
+                            <button className="w-full bg-brand-600 text-white py-3 rounded-xl font-bold">Save Shift</button>
+                        </form>
+                    </div>
+                </div>
+            );
+        };
+
+        const RosterModal = ({ isOpen, onClose, onSave, employees, initialData }) => {
+            if (!isOpen) return null;
+            const [form, setForm] = useState({ employeeId: employees[0]?.id, startTime: '', endTime: '', notes: '' });
+            useEffect(() => {
+                if (initialData) {
+                    setForm({
+                        employeeId: initialData.employeeId,
+                        startTime: toLocalISO(new Date(initialData.startTime)),
+                        endTime: toLocalISO(new Date(initialData.endTime)),
+                        notes: initialData.notes || ''
+                    });
+                } else {
+                    const now = new Date(); now.setMinutes(0); now.setSeconds(0);
+                    setForm(prev => ({ ...prev, employeeId: employees[0]?.id, startTime: toLocalISO(now), endTime: toLocalISO(new Date(now.getTime()+14400000)), notes: '' }));
+                }
+            }, [isOpen, initialData]);
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                const emp = employees.find(e => e.id === form.employeeId);
+                onSave({ ...form, employeeName: emp?.name, rowIndex: initialData?.rowIndex, rosterId: initialData?.id });
+                onClose();
+            }
+            return (
+                <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm p-0 sm:p-4">
+                    <div className="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl shadow-2xl animate-slide-up p-6">
+                         <div className="flex justify-between mb-4"><h3 className="font-bold text-lg">{initialData ? 'Edit Shift' : 'Add Shift'}</h3><button onClick={onClose} className="text-2xl">&times;</button></div>
+                         <form onSubmit={handleSubmit} className="space-y-4">
+                            <select className="w-full p-3 border rounded-xl" value={form.employeeId} onChange={e=>setForm({...form, employeeId: e.target.value})}>{employees.map(e=><option key={e.id} value={e.id}>{e.name}</option>)}</select>
+                            <div className="grid grid-cols-2 gap-3">
+                                <input type="datetime-local" className="w-full p-2 border rounded-lg" value={form.startTime} onChange={e=>setForm({...form, startTime: e.target.value})} required/>
+                                <input type="datetime-local" className="w-full p-2 border rounded-lg" value={form.endTime} onChange={e=>setForm({...form, endTime: e.target.value})} required/>
+                            </div>
+                            <textarea className="w-full p-2 border rounded-lg" placeholder="Notes..." value={form.notes} onChange={e=>setForm({...form, notes: e.target.value})}></textarea>
+                            <button className="w-full bg-gray-900 text-white py-3 rounded-xl font-bold">{initialData ? 'Update Shift' : 'Publish Shift'}</button>
+                         </form>
+                    </div>
+                </div>
+            );
+        }
+
+        const StaffModal = ({ isOpen, onClose, onSave, initialData }) => {
+            if (!isOpen) return null;
+            const [form, setForm] = useState({ id: '', name: '', password: '', role: 'staff' });
+            useEffect(() => {
+                if (initialData) setForm(initialData);
+                else setForm({ id: '', name: '', password: '', role: 'staff' });
+            }, [initialData, isOpen]);
+            return (
+                <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm p-0 sm:p-4">
+                    <div className="bg-white w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl shadow-2xl animate-slide-up p-6">
+                        <div className="flex justify-between mb-4"><h3 className="font-bold text-lg">{initialData ? 'Edit Staff' : 'Add New Staff'}</h3><button onClick={onClose} className="text-2xl">&times;</button></div>
+                        <div className="space-y-4">
+                            <input className="w-full p-3 border rounded-xl" placeholder="ID (e.g. john)" value={form.id} onChange={e=>setForm({...form, id:e.target.value})} disabled={!!initialData} />
+                            <input className="w-full p-3 border rounded-xl" placeholder="Name" value={form.name} onChange={e=>setForm({...form, name:e.target.value})} />
+                            <input className="w-full p-3 border rounded-xl" placeholder="Password" value={form.password} onChange={e=>setForm({...form, password:e.target.value})} />
+                            <div className="flex gap-2">
+                                <select className="p-3 border rounded-xl w-full" value={form.role} onChange={e=>setForm({...form, role:e.target.value})}><option value="staff">Staff</option><option value="admin">Admin</option></select>
+                            </div>
+                            <button onClick={()=>{onSave(form); onClose()}} className="w-full bg-brand-600 text-white py-3 rounded-xl font-bold">Save User</button>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
         const MultiSelect = ({ options, selected, onChange }) => {
             const [isOpen, setIsOpen] = useState(false);
             const dropdownRef = useRef(null);
@@ -261,214 +264,479 @@
             );
         };
 
-        // --- COMPONENT: MODAL ---
-        const Modal = ({ isOpen, onClose, onSave, data, user, employees }) => {
-            if (!isOpen) return null;
-            const [form, setForm] = useState({ startTime: '', endTime: '', additionalHours: 0, notes: '', targetEmployeeId: user.id });
-            const [loading, setLoading] = useState(false);
-            useEffect(() => {
-                const toLocalISO = (dateStr) => { if(!dateStr) return ''; const d = new Date(dateStr); const off = d.getTimezoneOffset() * 60000; return new Date(d - off).toISOString().slice(0, 16); };
-                if (data) { setForm({ startTime: toLocalISO(data.startTime), endTime: toLocalISO(data.endTime), additionalHours: data.additionalHours, notes: data.notes || '', targetEmployeeId: data.employeeId }); } 
-                else { const now = new Date(); const end = new Date(now.getTime() + 8 * 60 * 60 * 1000); setForm({ startTime: toLocalISO(now), endTime: toLocalISO(end), additionalHours: 0, notes: '', targetEmployeeId: user.id }); }
-            }, [data, isOpen]);
-            const handleSubmit = async (e) => {
-                e.preventDefault(); setLoading(true);
-                let targetName = user.name;
-                if (user.role === 'admin') { const t = employees.find(emp => emp.id === form.targetEmployeeId); if (t) targetName = t.name; }
-                try { await onSave({ data: { ...form, targetEmployeeName: targetName, rowIndex: data?.rowIndex, shiftId: data?.id }, user }); onClose(); } catch(err) { alert("Error saving shift"); }
-                setLoading(false);
-            };
-            return (
-                <div className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-sm">
-                    <div className="bg-white w-full sm:max-w-md sm:rounded-2xl rounded-t-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] animate-fade-in">
-                        <div className="p-4 border-b bg-gray-50 flex justify-between items-center"><h3 className="font-bold text-gray-800">{data ? 'Edit Shift' : 'Log Shift'}</h3><button onClick={onClose} className="text-gray-400 hover:text-gray-600 text-3xl leading-none">&times;</button></div>
-                        <form onSubmit={handleSubmit} className="p-6 space-y-5 overflow-y-auto">
-                            {user.role === 'admin' && !data && (<div><label className="block text-xs font-bold uppercase text-gray-500 mb-1.5">Employee</label><select className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl" value={form.targetEmployeeId} onChange={e => setForm({...form, targetEmployeeId: e.target.value})}>{employees.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}</select></div>)}
-                            <div className="grid grid-cols-2 gap-4">
-                                <div><label className="block text-xs font-bold uppercase text-gray-500 mb-1.5">Start Time</label><input type="datetime-local" required className="w-full p-2.5 border border-gray-200 rounded-xl text-sm bg-white" value={form.startTime} onChange={e => setForm({...form, startTime: e.target.value})} /></div>
-                                <div><label className="block text-xs font-bold uppercase text-gray-500 mb-1.5">End Time</label><input type="datetime-local" required className="w-full p-2.5 border border-gray-200 rounded-xl text-sm bg-white" value={form.endTime} onChange={e => setForm({...form, endTime: e.target.value})} /></div>
-                            </div>
-                            <div><label className="block text-xs font-bold uppercase text-gray-500 mb-1.5">Additional Hours</label><input type="number" step="0.1" className="w-full p-3 border border-gray-200 rounded-xl" value={form.additionalHours} onChange={e => setForm({...form, additionalHours: e.target.value})} /><p className="text-xs text-gray-400 mt-1">Use for overtime not captured by timestamps.</p></div>
-                            <div><label className="block text-xs font-bold uppercase text-gray-500 mb-1.5">Notes</label><textarea rows="2" className="w-full p-3 border border-gray-200 rounded-xl text-sm" placeholder="Optional notes..." value={form.notes} onChange={e => setForm({...form, notes: e.target.value})}></textarea></div>
-                            <button disabled={loading} className="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-brand-600/20 transition flex justify-center gap-2">{loading && <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full spin"></div>}{loading ? 'Saving...' : 'Save Shift'}</button>
-                        </form>
-                    </div>
+        const TotalHoursCard = ({ hours, label }) => (
+            <div className="bg-gray-800 rounded-2xl p-5 text-white shadow-lg relative overflow-hidden border border-gray-700 z-10">
+                <div className="relative z-10">
+                    <div className="flex justify-between items-start"><div className="text-brand-500 text-xs font-bold uppercase tracking-wider mb-1">Total Hours</div></div>
+                    <div className="flex items-baseline gap-1"><span className="text-4xl font-bold tracking-tight">{hours}</span><span className="text-lg opacity-60 font-medium">hrs</span></div>
+                    <div className="mt-2 text-xs text-gray-400 flex items-center gap-1"><span className="bg-gray-700 px-2 py-0.5 rounded text-gray-300">{label}</span></div>
                 </div>
-            );
-        };
+            </div>
+        );
 
-        // --- COMPONENT: DASHBOARD ---
-        const Dashboard = ({ user, onLogout }) => {
-            const [shifts, setShifts] = useState([]);
-            const [employees, setEmployees] = useState([]);
-            const [loading, setLoading] = useState(true);
-            const [modal, setModal] = useState({ open: false, data: null });
+        // --- VIEWS ---
+
+        const TrackerView = ({ user, shifts, employees, onSaveShift, onDeleteShift, onLogout }) => {
             const [showFilters, setShowFilters] = useState(false);
-            const [viewMode, setViewMode] = useState('list'); 
-            const [activeQuickFilter, setActiveQuickFilter] = useState('week'); // 'week' | 'month' | null
             const [filters, setFilters] = useState({ startDate: '', endDate: '', employeeIds: [] });
+            const [activeQuick, setActiveQuick] = useState('week');
 
-            const refresh = async () => {
-                setLoading(true);
-                try {
-                    const [sData, eData] = await Promise.all([api('getShifts'), user.role === 'admin' ? api('getEmployees') : Promise.resolve([])]);
-                    setShifts(sData);
-                    if(eData.length) setEmployees(eData);
-                } catch (e) { console.error(e); }
-                setLoading(false);
+            useEffect(() => { applyQuick('week'); }, []);
+            const applyQuick = (type) => {
+                const now = new Date(); let start, end;
+                if (type === 'week') { const diff = now.getDate() - now.getDay() + (now.getDay() === 0 ? -6 : 1); start = new Date(now); start.setDate(diff); end = new Date(start); end.setDate(start.getDate() + 6); } 
+                else { start = new Date(now.getFullYear(), now.getMonth(), 1); end = new Date(now.getFullYear(), now.getMonth() + 1, 0); }
+                setActiveQuick(type); setFilters({ startDate: getToDateInput(start), endDate: getToDateInput(end), employeeIds: [] });
             };
-
-            // Initial Load
-            useEffect(() => { applyQuickFilter('week'); refresh(); }, []);
-
-            const applyQuickFilter = (type) => {
-                const now = new Date();
-                let start, end;
-                const toDateInput = (d) => { const offset = d.getTimezoneOffset() * 60000; return new Date(d - offset).toISOString().split('T')[0]; }
-                
-                if (type === 'week') {
-                    const day = now.getDay(); const diff = now.getDate() - day + (day === 0 ? -6 : 1); 
-                    start = new Date(now); start.setDate(diff);
-                    end = new Date(start); end.setDate(start.getDate() + 6);
-                } else if (type === 'month') {
-                    start = new Date(now.getFullYear(), now.getMonth(), 1);
-                    end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-                }
-                setActiveQuickFilter(type);
-                setFilters(prev => ({ ...prev, startDate: toDateInput(start), endDate: toDateInput(end) }));
-            };
-
             const filteredShifts = useMemo(() => {
                 return shifts.filter(s => {
                     if (user.role !== 'admin' && s.employeeId !== user.id) return false;
-                    
-                    // Fix: Ensure inclusive filtering
-                    const shiftDate = new Date(s.startTime);
-                    shiftDate.setHours(0,0,0,0); // Normalize shift date to midnight
-
-                    if (filters.startDate) {
-                        const start = new Date(filters.startDate);
-                        start.setHours(0,0,0,0);
-                        if (shiftDate < start) return false;
-                    }
-                    if (filters.endDate) {
-                        const end = new Date(filters.endDate);
-                        // Crucial Fix: End date should cover the WHOLE day (23:59:59) or compare strictly > midnight of next day
-                        end.setHours(23,59,59,999); 
-                        if (shiftDate > end) return false;
-                    }
-
-                    if (filters.employeeIds.length > 0 && !filters.employeeIds.includes(s.employeeId)) return false;
+                    const shiftDate = new Date(s.startTime); shiftDate.setHours(0,0,0,0);
+                    if (filters.startDate) { const start = new Date(filters.startDate + 'T00:00:00'); if (shiftDate < start) return false; }
+                    if (filters.endDate) { const end = new Date(filters.endDate + 'T23:59:59'); if (new Date(s.startTime) > end) return false; }
+                    if (filters.employeeIds && filters.employeeIds.length > 0 && !filters.employeeIds.includes(s.employeeId)) return false;
                     return true;
                 });
             }, [shifts, filters, user]);
 
             const totalHours = filteredShifts.reduce((acc, curr) => acc + parseFloat(curr.totalHours || 0), 0).toFixed(2);
-            const handleSave = async (payload) => { await api('saveShift', payload); await refresh(); };
-            const handleDelete = async (rowIndex) => { if(confirm("Delete this shift?")) { await api('deleteShift', { rowIndex, user }); await refresh(); }};
-            const handleLogout = () => { localStorage.removeItem('shift_user'); onLogout(); };
-
-            if (loading && shifts.length === 0) return <div className="min-h-screen bg-gray-100 p-4 flex justify-center items-center"><div className="w-8 h-8 border-4 border-brand-200 border-t-brand-600 rounded-full spin"></div></div>;
 
             return (
-                <div className="min-h-screen bg-gray-100 pb-24">
-                    <header className="bg-white sticky top-0 z-[50] px-4 py-3 shadow-sm border-b border-gray-200">
-                        <div className="max-w-2xl mx-auto flex justify-between items-center">
-                            <div className="flex items-center gap-2">
-                                <div className="w-9 h-9 bg-brand-600 rounded-lg flex items-center justify-center text-white shadow-md shadow-brand-600/20"><Icons.Clock /></div>
-                                <div><h1 className="text-lg font-bold text-gray-900 leading-tight">Shift Tracker</h1><p className="text-[10px] text-brand-600 font-bold uppercase tracking-wider">Logged in: {user.name}</p></div>
-                            </div>
-                            <div className="flex gap-2">
-                                <button onClick={() => setShowFilters(!showFilters)} className={`p-2 rounded-lg transition ${showFilters ? 'bg-brand-100 text-brand-700' : 'bg-gray-100 text-gray-500'}`}><Icons.Filter /></button>
-                                <button onClick={handleLogout} className="p-2 text-gray-400 hover:text-red-500 bg-gray-100 rounded-lg"><Icons.LogOut /></button>
-                            </div>
+                <div className="space-y-4 p-4 pb-24">
+                    <div className="bg-brand-600 text-white p-6 rounded-2xl shadow-lg flex justify-between items-center">
+                        <div><h2 className="text-2xl font-bold">Hello, {user.name.split(' ')[0]}</h2><p className="opacity-90">Let's get the Cheese Bubbling</p></div>
+                        <div className="flex gap-2">
+                            <button onClick={()=>setShowFilters(!showFilters)} className="bg-white/20 p-2 rounded-lg"><Icons.Filter className="w-5 h-5"/></button>
+                            <button onClick={onLogout} className="bg-white/20 p-2 rounded-lg"><Icons.LogOut className="w-5 h-5"/></button>
                         </div>
-                    </header>
-
-                    <main className="p-4 max-w-2xl mx-auto space-y-4 relative z-10">
-                        {/* FILTERS */}
-                        {showFilters && (
-                            <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm animate-fade-in space-y-4 relative z-30">
-                                <div className="flex justify-between items-center"><h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider">Filter Shifts</h3><button onClick={() => { setActiveQuickFilter(null); setFilters({startDate:'', endDate:'', employeeIds:[]}); }} className="text-xs text-brand-600 font-bold hover:underline">Reset All</button></div>
-                                <div className="flex gap-2">
-                                    <button onClick={() => applyQuickFilter('week')} className={`flex-1 py-2.5 border text-xs font-semibold rounded-lg transition ${activeQuickFilter === 'week' ? 'bg-brand-50 border-brand-200 text-brand-700' : 'bg-gray-50 border-gray-200 text-gray-600'}`}>This Week</button>
-                                    <button onClick={() => applyQuickFilter('month')} className={`flex-1 py-2.5 border text-xs font-semibold rounded-lg transition ${activeQuickFilter === 'month' ? 'bg-brand-50 border-brand-200 text-brand-700' : 'bg-gray-50 border-gray-200 text-gray-600'}`}>This Month</button>
-                                </div>
-                                <div className="grid grid-cols-2 gap-3">
-                                    <div><label className="text-[10px] font-bold text-gray-400 uppercase mb-1 block">Start Date</label><input type="date" className="w-full p-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:ring-1 focus:ring-brand-500 outline-none" value={filters.startDate} onChange={e => { setActiveQuickFilter(null); setFilters({...filters, startDate: e.target.value}); }} /></div>
-                                    <div><label className="text-[10px] font-bold text-gray-400 uppercase mb-1 block">End Date</label><input type="date" className="w-full p-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:ring-1 focus:ring-brand-500 outline-none" value={filters.endDate} onChange={e => { setActiveQuickFilter(null); setFilters({...filters, endDate: e.target.value}); }} /></div>
-                                </div>
-                                {user.role === 'admin' && (<div><label className="text-[10px] font-bold text-gray-400 uppercase mb-1 block">Employees</label><MultiSelect options={employees} selected={filters.employeeIds} onChange={(newIds) => setFilters({...filters, employeeIds: newIds})} /></div>)}
-                            </div>
-                        )}
-
-                        {/* TOTALS */}
-                        <div className="bg-gray-900 rounded-2xl p-5 text-white shadow-xl relative overflow-hidden border border-gray-800 z-10">
-                            <div className="relative z-10">
-                                <div className="flex justify-between items-start"><div className="text-brand-500 text-xs font-bold uppercase tracking-wider mb-1">Total Hours Worked</div>{loading && <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full spin"></div>}</div>
-                                <div className="flex items-baseline gap-1"><span className="text-4xl font-bold tracking-tight">{totalHours}</span><span className="text-lg opacity-60 font-medium">hrs</span></div>
-                                <div className="mt-2 text-xs text-gray-400 flex items-center gap-1">{filters.startDate ? <span className="bg-gray-800 px-2 py-0.5 rounded text-gray-300">Filtered Range</span> : 'All time total'}</div>
-                            </div>
-                            <div className="absolute -right-6 -bottom-10 w-32 h-32 bg-brand-600/20 rounded-full blur-2xl"></div>
+                    </div>
+                    {showFilters && (
+                        <div className="bg-white p-3 rounded-xl shadow-sm animate-fade-in space-y-2 relative z-30">
+                            <div className="flex gap-2"><button onClick={()=>applyQuick('week')} className={`flex-1 py-1.5 text-xs font-bold rounded transition ${activeQuick==='week'?'bg-brand-50 text-brand-700':'bg-gray-100 text-gray-600'}`}>This Week</button><button onClick={()=>applyQuick('month')} className={`flex-1 py-1.5 text-xs font-bold rounded transition ${activeQuick==='month'?'bg-brand-50 text-brand-700':'bg-gray-100 text-gray-600'}`}>This Month</button></div>
+                            <div className="flex gap-2"><input type="date" className="w-full p-1.5 border rounded text-xs" value={filters.startDate} onChange={e=>{setActiveQuick(null); setFilters(prev=>({...prev, startDate:e.target.value}))}} /><input type="date" className="w-full p-1.5 border rounded text-xs" value={filters.endDate} onChange={e=>{setActiveQuick(null); setFilters(prev=>({...prev, endDate:e.target.value}))}} /></div>
+                            {user.role === 'admin' && (<div><label className="text-[10px] font-bold text-gray-400 uppercase mb-1 block">Employees</label><MultiSelect options={employees} selected={filters.employeeIds} onChange={(newIds) => setFilters(prev=>({...prev, employeeIds: newIds}))} /></div>)}
                         </div>
-
-                        {/* TOGGLE */}
-                        {user.role === 'admin' && (
-                            <div className="flex justify-center bg-gray-200 p-1 rounded-lg self-center w-fit mx-auto">
-                                <button onClick={() => setViewMode('list')} className={`px-4 py-1.5 text-xs font-bold rounded-md transition flex items-center gap-2 ${viewMode === 'list' ? 'bg-white text-gray-800 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}><Icons.List /> List</button>
-                                <button onClick={() => setViewMode('table')} className={`px-4 py-1.5 text-xs font-bold rounded-md transition flex items-center gap-2 ${viewMode === 'table' ? 'bg-white text-gray-800 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}><Icons.Table /> Report</button>
-                            </div>
-                        )}
-
-                        {/* CONTENT */}
-                        {viewMode === 'table' && user.role === 'admin' ? (<ReportTable shifts={filteredShifts} />) : (
-                            <div className="space-y-3">
-                                {filteredShifts.length === 0 ? (
-                                    <div className="text-center py-12">
-                                        <div className="inline-block p-4 rounded-full bg-white shadow-sm text-gray-300 mb-3"><Icons.Clock className="w-8 h-8"/></div>
-                                        <p className="text-gray-500 font-medium">No shifts found.</p>
+                    )}
+                    <TotalHoursCard hours={totalHours} label={filters.startDate ? "Filtered Range" : "All Time"} />
+                    <div className="space-y-3 relative z-10">
+                        {filteredShifts.length === 0 && <div className="text-center text-white py-4">No shifts found in this range.</div>}
+                        {filteredShifts.map(s => {
+                            const addHours = parseFloat(s.additionalHours);
+                            const hasAddHours = !isNaN(addHours) && addHours !== 0;
+                            return (
+                                <div key={s.id} className="bg-white p-4 rounded-xl border shadow-sm flex justify-between items-start">
+                                    <div>
+                                        <div className="font-bold">{s.employeeName}</div>
+                                        <div className="text-xs text-gray-500">{formatDate(s.startTime)} | {formatTime12(s.startTime)} - {formatTime12(s.endTime)}</div>
+                                        {hasAddHours && <div className="mt-1 inline-block bg-brand-100 text-brand-700 text-[10px] font-bold px-2 py-0.5 rounded">{addHours > 0 ? '+' : ''}{addHours} hrs</div>}
+                                        {s.notes && <div className="text-xs bg-yellow-50 p-1 mt-1 rounded text-yellow-800">{s.notes}</div>}
                                     </div>
-                                ) : (
-                                    filteredShifts.map((shift) => (
-                                        <div key={shift.id} className="bg-white rounded-xl p-4 card-shadow border border-transparent hover:border-brand-300 transition group relative animate-fade-in">
-                                            <div className="flex justify-between items-start mb-2">
-                                                <div>
-                                                    <h3 className="font-bold text-gray-900">{shift.employeeName}</h3>
-                                                    <div className="flex items-center text-xs text-gray-500 mt-1.5 gap-1.5 font-medium">
-                                                        <span className="bg-gray-100 px-2 py-0.5 rounded text-gray-600 border border-gray-200">{formatDateWithDay(shift.startTime)}</span>
-                                                        <span className="text-gray-300">|</span>
-                                                        <span className="text-gray-600">{formatTime12(shift.startTime)} - {formatTime12(shift.endTime)}</span>
-                                                    </div>
-                                                </div>
-                                                <div className="text-right">
-                                                    <span className="block text-xl font-bold text-brand-600 leading-none">{shift.totalHours}h</span>
-                                                    {shift.additionalHours > 0 && <span className="text-[10px] text-white bg-brand-500 px-1.5 py-0.5 rounded font-bold inline-block mt-1 shadow-sm">+{shift.additionalHours} adj</span>}
-                                                </div>
-                                            </div>
-                                            {shift.notes && (<div className="bg-orange-50 p-2.5 rounded-lg text-xs text-gray-700 flex gap-2 mt-3 border border-orange-100"><span className="text-brand-500 shrink-0 mt-0.5"><Icons.Note /></span><span className="leading-relaxed">{shift.notes}</span></div>)}
-                                            <div className="mt-3 pt-3 border-t border-gray-100 flex justify-end gap-3 sm:opacity-0 group-hover:opacity-100 transition-opacity">
-                                                <button onClick={() => setModal({open:true, data: shift})} className="flex items-center gap-1 text-xs font-bold text-gray-500 hover:text-brand-600 px-2 py-1 hover:bg-brand-50 rounded transition"><Icons.Edit /> EDIT</button>
-                                                <button onClick={() => handleDelete(shift.rowIndex)} className="flex items-center gap-1 text-xs font-bold text-gray-500 hover:text-red-600 px-2 py-1 hover:bg-red-50 rounded transition"><Icons.Trash /> DELETE</button>
-                                            </div>
-                                        </div>
-                                    ))
-                                )}
-                            </div>
-                        )}
-                    </main>
-
-                    <button onClick={() => setModal({open: true, data: null})} className="fixed bottom-6 right-6 w-14 h-14 bg-brand-600 text-white rounded-full shadow-xl shadow-brand-600/40 flex items-center justify-center active:scale-95 transition hover:bg-brand-700 z-40"><Icons.Plus /></button>
-                    <Modal isOpen={modal.open} onClose={() => setModal({open:false, data: null})} onSave={handleSave} data={modal.data} user={user} employees={employees} />
+                                    <div className="text-right"><div className="font-bold text-brand-600 text-lg">{s.totalHours}h</div><div className="flex gap-2 mt-1"><button onClick={()=>onSaveShift(s)} className="text-gray-400 hover:text-brand-600"><Icons.Edit/></button>{user.role === 'admin' && <button onClick={()=>onDeleteShift(s.rowIndex)} className="text-gray-400 hover:text-red-500"><Icons.Trash/></button>}</div></div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                    <button onClick={()=>onSaveShift(null)} className="fixed bottom-24 right-6 w-14 h-14 bg-brand-600 text-white rounded-full shadow-xl flex items-center justify-center z-40"><Icons.Plus/></button>
                 </div>
             );
         };
 
+        const RosterCalendar = ({ roster, filters, user, onClockIn, onEdit, shifts }) => {
+            const days = useMemo(() => {
+                if (!filters.startDate) return [];
+                const start = new Date(filters.startDate + 'T00:00:00');
+                return Array.from({length: 7}, (_, i) => {
+                    const d = new Date(start); d.setDate(start.getDate() + i);
+                    return { date: d, label: getDayName(d), full: formatDateOnly(d) };
+                });
+            }, [filters.startDate]);
+
+            return (
+                <div className="space-y-4">
+                    {days.map(day => {
+                        const dayShifts = roster.filter(r => {
+                            const rDate = new Date(r.startTime);
+                            return rDate.getDate() === day.date.getDate() && rDate.getMonth() === day.date.getMonth();
+                        });
+                        
+                        return (
+                            <div key={day.full} className="bg-gray-800 rounded-xl border border-gray-700 overflow-hidden flex flex-col">
+                                <div className="bg-gray-700/50 p-2 text-xs font-bold text-gray-400 flex justify-between">
+                                    <span>{day.label.toUpperCase()}</span>
+                                    <span>{day.full}</span>
+                                </div>
+                                <div className="p-2 space-y-2 min-h-[40px]">
+                                    {dayShifts.length === 0 && <div className="text-xs text-gray-500 italic text-center py-1 opacity-50">-</div>}
+                                    {dayShifts.map(r => {
+                                        const isMultiDay = new Date(r.endTime).getDate() !== new Date(r.startTime).getDate();
+                                        const isLogged = shifts.some(s => s.employeeId === r.employeeId && new Date(s.startTime).getTime() === new Date(r.startTime).getTime());
+                                        
+                                        return (
+                                            <div key={r.rowIndex} className={`bg-white rounded-lg p-3 border-l-4 ${isLogged ? 'border-gray-400 opacity-70' : 'border-brand-500'} shadow-sm relative`}>
+                                                <div className="flex justify-between items-start">
+                                                    <div>
+                                                        {user.role === 'admin' ? (
+                                                            <>
+                                                                <div className="text-sm font-bold text-brand-600 flex items-center gap-1 wrap">
+                                                                    {formatTime12(r.startTime)} - {formatTime12(r.endTime)}
+                                                                    {isMultiDay && <span className="text-[8px] bg-brand-100 text-brand-800 px-1 rounded flex items-center gap-0.5"><Icons.Moon/>(+1)</span>}
+                                                                </div>
+                                                                <div className="font-bold text-gray-900 text-xs mt-0.5">{r.employeeName}</div>
+                                                            </>
+                                                        ) : (
+                                                            <>
+                                                                <div className="text-sm font-bold text-gray-900 flex items-center gap-1 wrap">
+                                                                    {formatTime12(r.startTime)} - {formatTime12(r.endTime)}
+                                                                    {isMultiDay && <span className="text-[8px] bg-brand-100 text-brand-800 px-1 rounded flex items-center gap-0.5"><Icons.Moon/>(+1)</span>}
+                                                                </div>
+                                                                <div className="font-medium text-gray-500 text-[10px] mt-0.5">Shift details</div>
+                                                            </>
+                                                        )}
+                                                        {r.notes && <div className="text-[10px] text-gray-400 mt-1">{r.notes}</div>}
+                                                    </div>
+                                                    <div className="flex flex-col gap-2 items-end">
+                                                        {isLogged ? (
+                                                            <span className="text-[10px] font-bold text-gray-400 bg-gray-100 px-2 py-1 rounded">Logged</span>
+                                                        ) : (
+                                                            <button onClick={()=>onClockIn(r)} className="bg-gray-900 text-white text-[10px] px-2 py-1 rounded font-bold shadow hover:bg-gray-700">Log Shift</button>
+                                                        )}
+                                                        {user.role === 'admin' && <button onClick={()=>onEdit(r)} className="text-gray-400 hover:text-brand-600"><Icons.Edit/></button>}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                        );
+                    })}
+                </div>
+            );
+        };
+
+        const RosterList = ({ roster, user, onClockIn, onEdit, onDeleteRoster, shifts }) => {
+            if (roster.length === 0) return <div className="text-gray-500 text-center py-10">No shifts scheduled.</div>;
+            return (
+                <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-left">
+                            <thead className="bg-gray-50 border-b border-gray-200 text-gray-500 text-[10px] uppercase">
+                                <tr>{user.role === 'admin' ? (<><th className="px-4 py-3">Employee</th><th className="px-4 py-3">Date & Time</th></>) : (<th className="px-4 py-3">Date & Time</th>)}<th className="px-4 py-3 text-right">Actions</th></tr>
+                            </thead>
+                            <tbody className="divide-y divide-gray-100">
+                                {roster.map(r => {
+                                    const isLogged = shifts.some(s => s.employeeId === r.employeeId && new Date(s.startTime).getTime() === new Date(r.startTime).getTime());
+                                    return (
+                                        <tr key={r.rowIndex} className="hover:bg-gray-50">
+                                            {user.role === 'admin' ? (
+                                                <><td className="px-4 py-3 align-top"><div className="text-sm font-bold text-gray-900">{r.employeeName}</div>{r.notes && <div className="text-[10px] text-gray-400 italic">{r.notes}</div>}</td><td className="px-4 py-3 align-top"><div className="text-xs font-bold text-gray-500">{formatDate(r.startTime)}</div><div className="text-[10px] text-brand-600 font-bold mt-0.5">{formatTime12(r.startTime)} - {formatTime12(r.endTime)}</div></td></>
+                                            ) : (
+                                                <td className="px-4 py-3 align-top"><div className="text-sm font-bold text-gray-900">{formatDate(r.startTime)}</div><div className="text-xs text-brand-600 font-bold mt-0.5">{formatTime12(r.startTime)} - {formatTime12(r.endTime)}</div>{r.notes && <div className="text-[10px] text-gray-400 italic">{r.notes}</div>}</td>
+                                            )}
+                                            <td className="px-4 py-3 text-right align-top">
+                                                {isLogged ? (<span className="text-[10px] font-bold text-gray-400 bg-gray-100 px-2 py-1 rounded inline-block mb-1">Logged</span>) : (<button onClick={()=>onClockIn(r)} className="bg-gray-900 text-white text-[10px] px-2 py-1 rounded font-bold shadow hover:bg-gray-700 mb-1 inline-block">Log Shift</button>)}
+                                                {user.role === 'admin' && (<div className="flex justify-end gap-2 mt-1"><button onClick={()=>onEdit(r)} className="text-gray-400 hover:text-brand-600"><Icons.Edit/></button><button onClick={()=>onDeleteRoster(r.rowIndex)} className="text-red-500"><Icons.Trash/></button></div>)}
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            );
+        }
+
+        const RosterView = ({ user, roster, employees, onSaveRoster, onDeleteRoster, onClockIn, onLogout, onSaveShift, shifts }) => {
+            const [modalData, setModalData] = useState(null);
+            const [showModal, setShowModal] = useState(false);
+            const [showFilters, setShowFilters] = useState(false);
+            const [filters, setFilters] = useState({ startDate: '', endDate: '', employeeIds: [] });
+            const [activeQuick, setActiveQuick] = useState('thisWeek');
+            const [viewMode, setViewMode] = useState('calendar');
+
+            useEffect(() => { applyQuickFilter('thisWeek'); }, []);
+
+            const applyQuickFilter = (type) => {
+                const now = new Date(); let start, end;
+                const diff = now.getDate() - now.getDay() + (now.getDay() === 0 ? -6 : 1); 
+                if (type === 'thisWeek') { start = new Date(now); start.setDate(diff); end = new Date(start); end.setDate(start.getDate() + 6); } 
+                else if (type === 'nextWeek') { start = new Date(now); start.setDate(diff + 7); end = new Date(start); end.setDate(start.getDate() + 6); }
+                setFilters({ startDate: getToDateInput(start), endDate: getToDateInput(end), employeeIds: [] });
+                setActiveQuick(type);
+            };
+
+            const filteredRoster = useMemo(() => {
+                return roster.filter(r => {
+                    if (user.role !== 'admin' && r.employeeId !== user.id) return false;
+                    const rDate = new Date(r.startTime); rDate.setHours(0,0,0,0);
+                    if (filters.startDate) { const start = new Date(filters.startDate + 'T00:00:00'); if (rDate < start) return false; }
+                    if (filters.endDate) { const end = new Date(filters.endDate + 'T23:59:59'); if (new Date(r.startTime) > end) return false; }
+                    if (filters.employeeIds && filters.employeeIds.length > 0 && !filters.employeeIds.includes(r.employeeId)) return false;
+                    return true;
+                });
+            }, [roster, filters, user]);
+
+            const scheduledHours = filteredRoster.reduce((acc, r) => {
+                const diff = (new Date(r.endTime) - new Date(r.startTime)) / (1000 * 60 * 60);
+                return acc + diff;
+            }, 0).toFixed(2);
+
+            return (
+                <div className="space-y-4 p-4 pb-24 animate-fade-in">
+                    <div className="flex justify-between items-center">
+                        <div className="flex items-center gap-2"><h2 className="text-2xl font-bold text-white">Roster</h2><button onClick={()=>setShowFilters(!showFilters)} className="bg-white/20 p-2 rounded-lg text-white"><Icons.Filter className="w-5 h-5"/></button></div>
+                        <button onClick={onLogout} className="bg-white/20 p-2 rounded-lg text-white"><Icons.LogOut className="w-5 h-5"/></button>
+                    </div>
+                    {showFilters && (
+                        <div className="bg-gray-800 p-3 rounded-xl shadow-lg space-y-3 animate-fade-in relative z-30">
+                            <div className="flex gap-2"><button onClick={()=>applyQuickFilter('thisWeek')} className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition ${activeQuick==='thisWeek' ? 'bg-brand-600 text-white' : 'bg-gray-700 text-gray-300'}`}>This Week</button><button onClick={()=>applyQuickFilter('nextWeek')} className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition ${activeQuick==='nextWeek' ? 'bg-brand-600 text-white' : 'bg-gray-700 text-gray-300'}`}>Next Week</button></div>
+                            <div className="grid grid-cols-2 gap-2"><input type="date" className="bg-gray-700 text-white p-2 rounded text-xs border-0" value={filters.startDate} onChange={e=>{setActiveQuick(null); setFilters(prev=>({...prev, startDate:e.target.value}))}} /><input type="date" className="bg-gray-700 text-white p-2 rounded text-xs border-0" value={filters.endDate} onChange={e=>{setActiveQuick(null); setFilters(prev=>({...prev, endDate:e.target.value}))}} /></div>
+                            {user.role === 'admin' && (<div><label className="text-[10px] font-bold text-gray-400 uppercase mb-1 block">Employees</label><MultiSelect options={employees} selected={filters.employeeIds} onChange={(newIds) => setFilters(prev=>({...prev, employeeIds: newIds}))} /></div>)}
+                        </div>
+                    )}
+                    <TotalHoursCard hours={scheduledHours} label="Scheduled Hours" />
+                    <div className="flex justify-center bg-gray-800 p-1 rounded-lg w-fit mx-auto mb-2">
+                        <button onClick={() => setViewMode('list')} className={`px-4 py-1.5 text-xs font-bold rounded-md transition flex items-center gap-2 ${viewMode === 'list' ? 'bg-gray-600 text-white' : 'text-gray-400'}`}><Icons.List /> Table</button>
+                        <button onClick={() => setViewMode('calendar')} className={`px-4 py-1.5 text-xs font-bold rounded-md transition flex items-center gap-2 ${viewMode === 'calendar' ? 'bg-gray-600 text-white' : 'text-gray-400'}`}><Icons.Calendar /> Calendar</button>
+                    </div>
+                    {viewMode === 'calendar' ? (<RosterCalendar roster={filteredRoster} filters={filters} user={user} onClockIn={onClockIn} onEdit={(r)=>{setModalData(r); setShowModal(true)}} shifts={shifts} />) : (<RosterList roster={filteredRoster} user={user} onClockIn={onClockIn} onEdit={(r)=>{setModalData(r); setShowModal(true)}} onDeleteRoster={onDeleteRoster} shifts={shifts} />)}
+                    {user.role === 'admin' ? (<button onClick={()=>{setModalData(null); setShowModal(true)}} className="fixed bottom-24 right-6 w-14 h-14 bg-brand-600 text-white rounded-full shadow-xl flex items-center justify-center z-40"><Icons.Plus/></button>) : (<button onClick={()=>onSaveShift(null)} className="fixed bottom-24 right-6 w-14 h-14 bg-brand-600 text-white rounded-full shadow-xl flex items-center justify-center z-40"><Icons.Plus/></button>)}
+                    <RosterModal isOpen={showModal} onClose={()=>setShowModal(false)} onSave={onSaveRoster} employees={employees} initialData={modalData} />
+                </div>
+            );
+        };
+
+        // Report Table with Crash Fix
+        const ReportTable = ({ shifts }) => {
+            const [groupBy, setGroupBy] = useState('date');
+            const safeShifts = shifts || []; 
+
+            const groups = useMemo(() => {
+                const grouped = {};
+                safeShifts.forEach(s => {
+                    const dateKey = s.startTime ? new Date(s.startTime).toDateString() : 'Unknown';
+                    const empKey = s.employeeId || 'Unknown';
+                    const key = groupBy === 'date' ? dateKey : empKey;
+
+                    if (!grouped[key]) {
+                        grouped[key] = { key, label: groupBy === 'date' ? `${formatDateOnly(s.startTime)} (${getDayName(s.startTime)})` : s.employeeName, shifts: [], total: 0 };
+                    }
+                    grouped[key].shifts.push(s);
+                    grouped[key].total += parseFloat(s.totalHours || 0);
+                });
+                return Object.values(grouped).sort((a, b) => {
+                    if (groupBy === 'date') {
+                        const dateA = a.shifts[0]?.startTime ? new Date(a.shifts[0].startTime) : new Date(0);
+                        const dateB = b.shifts[0]?.startTime ? new Date(b.shifts[0].startTime) : new Date(0);
+                        return dateA - dateB;
+                    }
+                    return a.label.localeCompare(b.label);
+                });
+            }, [safeShifts, groupBy]);
+
+            const grandTotal = safeShifts.reduce((acc, s) => acc + parseFloat(s.totalHours || 0), 0).toFixed(2);
+
+            return (
+                <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden animate-fade-in mt-4">
+                    <div className="p-3 bg-gray-50 border-b border-gray-200 flex justify-between items-center">
+                        <h3 className="font-bold text-gray-700 text-xs uppercase tracking-wider">Detailed Report</h3>
+                        <div className="flex bg-white rounded-lg border border-gray-300 p-1 shadow-sm">
+                            <button onClick={() => setGroupBy('date')} className={`px-3 py-1 text-xs font-bold rounded-md transition ${groupBy === 'date' ? 'bg-brand-100 text-brand-700 shadow-sm' : 'text-gray-500 hover:bg-gray-50'}`}>Date</button>
+                            <button onClick={() => setGroupBy('employee')} className={`px-3 py-1 text-xs font-bold rounded-md transition ${groupBy === 'employee' ? 'bg-brand-100 text-brand-700 shadow-sm' : 'text-gray-500 hover:bg-gray-50'}`}>Employee</button>
+                        </div>
+                    </div>
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-sm text-left">
+                            <thead className="bg-gray-100 text-gray-500 font-bold uppercase text-[10px] tracking-wider border-b border-gray-200">
+                                <tr><th className="px-4 py-3">Day</th><th className="px-4 py-3">Date</th><th className="px-4 py-3">Employee</th><th className="px-4 py-3 text-right">Hours</th></tr>
+                            </thead>
+                            <tbody className="divide-y divide-gray-100">
+                                {groups.length === 0 && (<tr><td colSpan="4" className="p-8 text-center text-gray-400 italic">No data for selected range</td></tr>)}
+                                {groups.map(group => (
+                                    <React.Fragment key={group.key}>
+                                        <tr className="bg-orange-50/50"><td colSpan="3" className="px-4 py-2 font-bold text-brand-800 text-xs uppercase border-l-4 border-brand-500">{group.label}</td><td className="px-4 py-2 text-right font-bold text-brand-700 bg-orange-100/50">{group.total.toFixed(2)}</td></tr>
+                                        {group.shifts.map(s => (
+                                            <tr key={s.id} className="hover:bg-gray-50 transition">
+                                                <td className="px-4 py-2 text-gray-500 text-xs">{getDayName(s.startTime)}</td>
+                                                <td className="px-4 py-2 text-gray-600 font-mono text-xs">{formatDateOnly(s.startTime)}</td>
+                                                <td className="px-4 py-2 font-medium text-gray-900">{s.employeeName}</td>
+                                                <td className="px-4 py-2 text-right text-gray-600 font-mono">{s.totalHours}</td>
+                                            </tr>
+                                        ))}
+                                    </React.Fragment>
+                                ))}
+                            </tbody>
+                            <tfoot className="bg-gray-900 text-white border-t-2 border-brand-500"><tr><td colSpan="3" className="px-4 py-4 font-bold text-right uppercase text-xs tracking-widest text-gray-400">Grand Total</td><td className="px-4 py-4 text-right font-bold text-brand-400 text-xl">{grandTotal}</td></tr></tfoot>
+                        </table>
+                    </div>
+                </div>
+            );
+        };
+
+        // Dashboard View (Using ReportTable)
+        const DashboardView = ({ shifts, employees, user, onLogout }) => {
+            const [showFilters, setShowFilters] = useState(false);
+            const [filters, setFilters] = useState({ startDate: '', endDate: '', employeeIds: [] });
+            const [activeQuick, setActiveQuick] = useState('week');
+            const [viewMode, setViewMode] = useState('list');
+
+            if (user.role !== 'admin') return <div className="p-10 text-center text-white">Access Denied</div>;
+
+            useEffect(() => { applyQuick('week'); }, []);
+            const applyQuick = (type) => {
+                const now = new Date(); let start, end;
+                if (type === 'week') { const diff = now.getDate() - now.getDay() + (now.getDay() === 0 ? -6 : 1); start = new Date(now); start.setDate(diff); end = new Date(start); end.setDate(start.getDate() + 6); } 
+                else { start = new Date(now.getFullYear(), now.getMonth(), 1); end = new Date(now.getFullYear(), now.getMonth() + 1, 0); }
+                setActiveQuick(type); setFilters(prev => ({ ...prev, startDate: getToDateInput(start), endDate: getToDateInput(end) }));
+            };
+            const filteredShifts = useMemo(() => {
+                return shifts.filter(s => {
+                    const d = new Date(s.startTime); d.setHours(0,0,0,0);
+                    if (filters.startDate) { const start = new Date(filters.startDate + 'T00:00:00'); if (d < start) return false; }
+                    if (filters.endDate) { const end = new Date(filters.endDate + 'T23:59:59'); if (new Date(s.startTime) > end) return false; }
+                    if (filters.employeeIds.length > 0 && !filters.employeeIds.includes(s.employeeId)) return false;
+                    return true;
+                });
+            }, [shifts, filters]);
+            const totalHours = filteredShifts.reduce((acc, curr) => acc + parseFloat(curr.totalHours || 0), 0).toFixed(2);
+
+            return (
+                <div className="space-y-6 p-4 pb-24 animate-fade-in">
+                    <div className="flex justify-between items-center text-white"><h2 className="text-2xl font-bold">Performance</h2><div className="flex gap-2"><button onClick={()=>setShowFilters(!showFilters)} className="bg-white/20 p-2 rounded-lg"><Icons.Filter className="w-5 h-5"/></button><button onClick={onLogout} className="bg-white/20 p-2 rounded-lg"><Icons.LogOut className="w-5 h-5"/></button></div></div>
+                    {showFilters && (
+                        <div className="bg-white p-3 rounded-xl shadow-lg space-y-3 animate-fade-in relative z-30">
+                            <div className="flex gap-2"><button onClick={()=>applyQuick('week')} className={`flex-1 py-1.5 text-xs font-bold rounded transition ${activeQuick==='week'?'bg-brand-50 text-brand-700':'bg-gray-100 text-gray-600'}`}>This Week</button><button onClick={()=>applyQuick('month')} className={`flex-1 py-1.5 text-xs font-bold rounded transition ${activeQuick==='month'?'bg-brand-50 text-brand-700':'bg-gray-100 text-gray-600'}`}>This Month</button></div>
+                            <div className="grid grid-cols-2 gap-2"><div><label className="text-[10px] font-bold text-gray-400 uppercase">Start</label><input type="date" className="w-full p-1.5 border rounded text-xs" value={filters.startDate} onChange={e=>{setActiveQuick(null); setFilters(prev=>({...prev, startDate:e.target.value}))}} /></div><div><label className="text-[10px] font-bold text-gray-400 uppercase">End</label><input type="date" className="w-full p-1.5 border rounded text-xs" value={filters.endDate} onChange={e=>{setActiveQuick(null); setFilters(prev=>({...prev, endDate:e.target.value}))}} /></div></div>
+                            <div><label className="text-[10px] font-bold text-gray-400 uppercase mb-1 block">Employees</label><MultiSelect options={employees} selected={filters.employeeIds} onChange={(newIds) => setFilters(prev=>({...prev, employeeIds: newIds}))} /></div>
+                        </div>
+                    )}
+                    <TotalHoursCard hours={totalHours} label={filters.startDate ? "Filtered Range" : "All Time"} />
+                    <div className="flex justify-center bg-gray-800 p-1 rounded-lg w-fit mx-auto relative z-10">
+                        <button onClick={() => setViewMode('list')} className={`px-4 py-1.5 text-xs font-bold rounded-md transition flex items-center gap-2 ${viewMode === 'list' ? 'bg-gray-600 text-white' : 'text-gray-400'}`}><Icons.List /> Chart</button>
+                        <button onClick={() => setViewMode('table')} className={`px-4 py-1.5 text-xs font-bold rounded-md transition flex items-center gap-2 ${viewMode === 'table' ? 'bg-gray-600 text-white' : 'text-gray-400'}`}><Icons.Table /> Report</button>
+                    </div>
+                    <div className="relative z-10">
+                        {viewMode === 'list' ? (
+                            <div className="bg-gray-800 p-5 rounded-2xl shadow-lg text-white">
+                                <h3 className="text-sm font-bold text-gray-400 uppercase mb-4">Hours by Employee</h3>
+                                <div className="space-y-3">
+                                    {Object.entries(filteredShifts.reduce((acc, s) => { acc[s.employeeName] = (acc[s.employeeName] || 0) + parseFloat(s.totalHours); return acc; }, {})).map(([name, hours]) => (
+                                        <div key={name}><div className="flex justify-between text-sm mb-1"><span>{name}</span><span className="font-bold text-brand-500">{hours.toFixed(1)}h</span></div><div className="w-full bg-gray-700 rounded-full h-2.5"><div className="bg-brand-600 h-2.5 rounded-full transition-all duration-500" style={{width: `${(hours/Math.max(...Object.values(filteredShifts.reduce((acc, s) => { acc[s.employeeName] = (acc[s.employeeName] || 0) + parseFloat(s.totalHours); return acc; }, {})), 1))*100}%`}}></div></div></div>
+                                    ))}
+                                </div>
+                            </div>
+                        ) : (<ReportTable shifts={filteredShifts} />)}
+                    </div>
+                    <div className="bg-gray-800 p-5 rounded-2xl shadow-lg flex justify-between items-center relative z-10 text-white">
+                        <div><h3 className="font-bold text-lg">Payroll Export</h3><p className="text-xs text-gray-400">Download data for Excel</p></div>
+                        <button onClick={() => {
+                            const csv = "Employee,Day,Date,Start,End,Hours,Additional Hours,Notes\n" + filteredShifts.map(s => `${s.employeeName},${getDayName(s.startTime)},${formatDateOnly(s.startTime)},${formatTime12(s.startTime)},${formatTime12(s.endTime)},${s.totalHours},${s.additionalHours || 0},"${(s.notes || '').replace(/"/g, '""')}"`).join("\n");
+                            const blob = new Blob([csv], { type: 'text/csv' });
+                            const url = window.URL.createObjectURL(blob);
+                            const a = document.createElement('a'); a.href = url; a.download = 'shifts.csv'; a.click();
+                        }} className="bg-white text-gray-900 px-4 py-2 rounded-lg font-bold text-sm">Download CSV</button>
+                    </div>
+                </div>
+            );
+        };
+
+        // More View (Admin) - Refactored
+        const AdminView = ({ user, employees, onAddEmp, onDeleteEmp, onLogout }) => {
+            const [subView, setSubView] = useState('menu'); // menu, add, manage
+            const [editData, setEditData] = useState(null);
+
+            if (subView === 'menu') return (
+                <div className="p-4 pb-24 space-y-6 animate-fade-in h-screen flex flex-col justify-center relative">
+                    <button onClick={onLogout} className="absolute top-6 right-4 bg-white/20 p-2 rounded-lg text-white"><Icons.LogOut className="w-5 h-5"/></button>
+                    <h2 className="text-2xl font-bold text-white text-center mb-4">Admin Controls</h2>
+                    <div className="grid gap-4">
+                        <button onClick={()=>{setEditData(null); setSubView('add')}} className="bg-white p-6 rounded-2xl shadow-lg flex flex-col items-center gap-2 hover:bg-gray-50 transition">
+                            <div className="bg-brand-100 p-3 rounded-full text-brand-600"><Icons.Plus /></div>
+                            <span className="font-bold text-gray-900">Add New Staff</span>
+                        </button>
+                        <button onClick={()=>setSubView('manage')} className="bg-white p-6 rounded-2xl shadow-lg flex flex-col items-center gap-2 hover:bg-gray-50 transition">
+                            <div className="bg-brand-100 p-3 rounded-full text-brand-600"><Icons.Users /></div>
+                            <span className="font-bold text-gray-900">Manage Staff</span>
+                        </button>
+                    </div>
+                </div>
+            );
+
+            return (
+                <div className="p-4 pb-24 space-y-6 animate-fade-in">
+                    <div className="flex justify-between items-center mb-4">
+                        <button onClick={()=>setSubView('menu')} className="text-brand-500 font-bold">&larr; Back to Menu</button>
+                        <button onClick={onLogout} className="bg-white/20 p-2 rounded-lg text-white"><Icons.LogOut className="w-5 h-5"/></button>
+                    </div>
+                    
+                    {subView === 'add' && <StaffModal isOpen={true} onClose={()=>setSubView('menu')} onSave={(d)=>{onAddEmp(d); setSubView('menu')}} initialData={null} />}
+                    
+                    {subView === 'manage' && (
+                        <div className="space-y-4">
+                            <h2 className="text-2xl font-bold text-white">Manage Staff</h2>
+                            <div className="bg-white rounded-xl overflow-hidden shadow-lg">
+                                {employees.map(e => (
+                                    <div key={e.id} className="p-4 border-b flex justify-between items-center">
+                                        <div>
+                                            <div className="font-bold text-gray-900">{e.name}</div>
+                                            <div className="text-xs text-gray-500">ID: {e.id} | {e.role}</div>
+                                        </div>
+                                        <div className="flex gap-3">
+                                            <button onClick={()=>{setEditData(e); setSubView('edit')}} className="text-gray-400 hover:text-brand-600"><Icons.Edit/></button>
+                                            {e.id !== 'admin' && <button onClick={()=>onDeleteEmp(e)} className="text-red-500"><Icons.Trash/></button>}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                    {subView === 'edit' && <StaffModal isOpen={true} onClose={()=>setSubView('manage')} onSave={(d)=>{onAddEmp(d); setSubView('manage')}} initialData={editData} />}
+                </div>
+            );
+        };
+
+        // --- MAIN APP ---
         const App = () => {
             const [user, setUser] = useState(null);
-            const [checking, setChecking] = useState(true);
-            useEffect(() => { const saved = localStorage.getItem('shift_user'); if (saved) setUser(JSON.parse(saved)); setChecking(false); }, []);
-            if (checking) return <div className="min-h-screen flex items-center justify-center bg-gray-100"><div className="w-8 h-8 border-4 border-brand-200 border-t-brand-600 rounded-full spin"></div></div>;
-            return user ? <Dashboard user={user} onLogout={() => setUser(null)} /> : <Login onLogin={setUser} />;
+            const [view, setView] = useState('tracker'); 
+            const [shifts, setShifts] = useState([]);
+            const [roster, setRoster] = useState([]);
+            const [employees, setEmployees] = useState([]);
+            const [modalOpen, setModalOpen] = useState(false);
+            const [editingShift, setEditingShift] = useState(null);
+
+            useEffect(() => { const u = localStorage.getItem('shift_user'); if (u) { setUser(JSON.parse(u)); refresh(); } }, []);
+            const refresh = async () => { if (!user && !localStorage.getItem('shift_user')) return; const [s, r, e] = await Promise.all([api('getShifts'), api('getRoster'), api('getEmployees')]); setShifts(s); setRoster(r); setEmployees(e); };
+            useEffect(()=>{ if(user) refresh(); }, [user]);
+
+            const handleShiftSave = async (payload) => { await api('saveShift', payload); refresh(); };
+            const handleRosterSave = async (data) => { await api('saveRoster', { data }); refresh(); };
+            const handleClockIn = (rosterSlot) => { setEditingShift({ ...rosterSlot, shiftId: null, rowIndex: null }); setModalOpen(true); };
+            const handleAddEmp = async (data) => { await api('saveEmployee', { data }); refresh(); };
+            const handleDelEmp = async (e) => { if(confirm('Delete user?')) { await api('deleteEmployee', { id:e.id, rowIndex:e.rowIndex }); refresh(); } };
+            const handleLogout = () => { localStorage.removeItem('shift_user'); setUser(null); };
+
+            if (!user) return <Login onLogin={setUser} />;
+
+            return (
+                <div className="min-h-screen bg-gray-900 text-gray-900 font-sans">
+                    <div className="pb-20">
+                        {view === 'tracker' && <TrackerView user={user} shifts={shifts} employees={employees} onSaveShift={(s)=>{setEditingShift(s); setModalOpen(true)}} onDeleteShift={async (idx)=>{if(confirm('Delete?')) {await api('deleteShift',{rowIndex:idx, user}); refresh()}}} onLogout={handleLogout} />}
+                        {view === 'roster' && <RosterView user={user} roster={roster} employees={employees} onSaveRoster={handleRosterSave} onDeleteRoster={async (idx)=>{await api('deleteRoster',{rowIndex:idx}); refresh()}} onClockIn={handleClockIn} onLogout={handleLogout} onSaveShift={(s)=>{setEditingShift(s); setModalOpen(true)}} shifts={shifts} />}
+                        {view === 'dashboard' && user.role === 'admin' && <DashboardView shifts={shifts} employees={employees} user={user} onLogout={handleLogout} />}
+                        {view === 'admin' && user.role === 'admin' && <AdminView user={user} employees={employees} onAddEmp={handleAddEmp} onDeleteEmp={handleDelEmp} onLogout={handleLogout} />}
+                    </div>
+                    <div className="fixed bottom-0 w-full bg-white border-t border-gray-200 flex justify-around p-2 pb-4 z-50">
+                        <button onClick={()=>setView('tracker')} className={`p-2 rounded-xl flex flex-col items-center ${view==='tracker'?'text-brand-600':'text-gray-400'}`}><Icons.Home/><span className="text-[10px] font-bold">Tracker</span></button>
+                        <button onClick={()=>setView('roster')} className={`p-2 rounded-xl flex flex-col items-center ${view==='roster'?'text-brand-600':'text-gray-400'}`}><Icons.Calendar/><span className="text-[10px] font-bold">Roster</span></button>
+                        {user.role === 'admin' && <button onClick={()=>setView('dashboard')} className={`p-2 rounded-xl flex flex-col items-center ${view==='dashboard'?'text-brand-600':'text-gray-400'}`}><Icons.Chart/><span className="text-[10px] font-bold">Stats</span></button>}
+                        {user.role === 'admin' && <button onClick={()=>setView('admin')} className={`p-2 rounded-xl flex flex-col items-center ${view==='admin'?'text-brand-600':'text-gray-400'}`}><Icons.Users/><span className="text-[10px] font-bold">Admin</span></button>}
+                    </div>
+                    <ShiftModal isOpen={modalOpen} onClose={()=>{setModalOpen(false); setEditingShift(null)}} onSave={handleShiftSave} data={editingShift} user={user} employees={employees} />
+                </div>
+            );
         };
 
         const root = ReactDOM.createRoot(document.getElementById('root'));
